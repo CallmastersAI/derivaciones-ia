@@ -70,6 +70,12 @@ main { margin-left: var(--lateral); }
 .encabezado { display: flex; justify-content: space-between; gap: 16px; align-items: center; font-size: 13px; color: var(--pizarra); margin-bottom: 36px; max-width: 1280px; }
 .encabezado .sello { display: inline-flex; gap: 8px; align-items: center; padding: 5px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--linea); }
 .encabezado .sello::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--petroleo); }
+.encabezado .enlaces { display: inline-flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.encabezado .video { display: inline-flex; gap: 8px; align-items: center; padding: 5px 14px 5px 10px; border-radius: 999px; background: var(--tinta); color: #fff; font-weight: 600; text-decoration: none; transition: background-color .2s ease; }
+.encabezado .video svg { width: 14px; height: 14px; color: var(--azul-logo); }
+.encabezado .video:hover { background: var(--azul); }
+.encabezado .video:hover svg { color: #fff; }
+.encabezado .video:focus-visible { outline: 2px solid var(--azul-logo); outline-offset: 2px; }
 .portada { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: start; max-width: 1280px; }
 .portada h1 { font-size: clamp(2rem, 2.85vw, 2.85rem); line-height: 1.06; max-width: 19ch; }
 .portada h1 span { color: var(--azul); display: block; }

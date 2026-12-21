@@ -4,7 +4,11 @@
 
 El componente propone una especialidad, una prioridad y una explicación breve. La gestora revisa cada propuesta y una persona toma la decisión final. El ejercicio usa datos ficticios y una guía de ejemplo. Las reglas se desarrollaron con acceso a las 40 etiquetas disponibles, de modo que las cifras describen este paquete.
 
-[Video de 55 segundos](presentacion/Derivaciones_UC_CHRISTUS.mp4) · [Salida de 120 filas](resultados/salida.csv) · [Detalle y motivos](resultados/salida_detalle.csv) · [Evaluación por caso](resultados/metricas.md) · [Decisiones](DECISIONS.md) · [Propuesta de mejoras](#propuesta-de-mejoras) · [Demo en el navegador](https://derivaciones-ia-demo.netlify.app)
+[![Video de 55 segundos: haz clic para verlo en el navegador](presentacion/portada_video.jpg)](https://derivaciones-ia-demo.netlify.app/video/Derivaciones_UC_CHRISTUS.mp4)
+
+*Video de 55 segundos (clic en la imagen). El archivo también está en [presentacion/](presentacion/Derivaciones_UC_CHRISTUS.mp4).*
+
+[Salida de 120 filas](resultados/salida.csv) · [Detalle y motivos](resultados/salida_detalle.csv) · [Evaluación por caso](resultados/metricas.md) · [Decisiones](DECISIONS.md) · [Propuesta de mejoras](#propuesta-de-mejoras) · [Demo en el navegador](https://derivaciones-ia-demo.netlify.app)
 
 **Demo.** La [página de la demo](https://derivaciones-ia-demo.netlify.app) muestra las métricas, los tres errores y las 161 salidas con su cita. Además ejecuta en el navegador, con Pyodide, el mismo código de `src/` para ocultar datos, detectar alarmas, aplicar el respaldo y la capa de seguridad. No usa clave de API: las propuestas de Opus son las registradas en `resultados/`. Se regenera con `python -m demo.construir`.
 
