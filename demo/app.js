@@ -82,6 +82,7 @@ let D = null;
 const ENCABEZADOS = {
   "Opus solo": "Opus solo<br><small>sin capa</small>", "Componente": "Componente<br><small>Opus 5.5 + capa</small>",
   "Respaldo": "Respaldo<br><small>si falla la IA</small>",
+  "Qwen solo": "Qwen solo<br><small>local, sin capa</small>", "Qwen local + capa": "Qwen local + capa<br><small>sin costo</small>",
 };
 function tablaComparacion(nombre) {
   const t = D.tablas[nombre];
@@ -109,7 +110,8 @@ function suma(medida, col) {
   }, [0, 0]);
 }
 function tablaOpus() {
-  const modelos = [["Opus 5.5", "Componente", "claude-opus-5-5"], ["Sonnet 5.5", "Sonnet + capa", "claude-sonnet-5-5"], ["Haiku 5.5", "Haiku + capa", "claude-haiku-5-5"]];
+  const modelos = [["Opus 5.5", "Componente", "claude-opus-5-5"], ["Sonnet 5.5", "Sonnet + capa", "claude-sonnet-5-5"], ["Haiku 5.5", "Haiku + capa", "claude-haiku-5-5"],
+    ["Qwen3.5 4B local", "Qwen local + capa", "local:qwen3.5-4b"]].filter((m) => D.tablas.costo.columnas.includes(m[2]) && ["paquete", "estres"].every((n) => D.tablas[n].columnas.includes(m[1])));
   const costo = D.tablas.costo;
   const filas = [
     ["Costo con la capa, en puntos", (m) => suma("Costo total", m[1])[0]],

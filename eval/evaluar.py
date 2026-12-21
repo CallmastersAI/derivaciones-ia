@@ -3,6 +3,7 @@
 Métrica principal (R3, asimetría del daño): Urgentes atendidas de forma segura
 (predichas Urgente o Revisión humana) / Urgentes reales, con requisito duro de 0 Urgente→Regular (CA1).
 """
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -97,8 +98,9 @@ HAIKU = "claude-haiku-5-5"
 SONNET = "claude-sonnet-5-5"  # modelo principal hasta D21
 SOLO = "Opus solo"
 COMPONENTE = "Componente"
+LOCAL = "Qwen local + capa"  # D24: modelo en este equipo, sin costo
 # USD por millón de tokens (entrada, salida), precios de lista de la API, consultados el 21-12-2026.
-PRECIOS = {"claude-opus-5-5": (4.0, 20.0), SONNET: (2.0, 10.0), HAIKU: (0.10, 0.50)}
+PRECIOS = {"claude-opus-5-5": (4.0, 20.0), SONNET: (2.0, 10.0), HAIKU: (0.10, 0.50), llm.MODELO_LOCAL: (0.0, 0.0)}
 CLP_POR_USD = 950
 
 
@@ -126,6 +128,7 @@ def evaluar(titulo: str, textos: pd.Series, gold: pd.DataFrame) -> tuple[list[st
     componente = sistema_componente(textos)
     comparacion = sistema_componente(textos, HAIKU)
     sonnet = sistema_componente(textos, SONNET)
+    local = sistema_componente(textos, llm.MODELO_LOCAL)
     sistemas = {"Regla simple": sistema_regla(textos)}
     if componente.fuente.eq("llm").all():
         sistemas[SOLO] = sistema_llm_solo(textos, componente=componente)
@@ -134,6 +137,11 @@ def evaluar(titulo: str, textos: pd.Series, gold: pd.DataFrame) -> tuple[list[st
         sistemas["Sonnet + capa"] = sonnet
     if comparacion.fuente.eq("llm").all():
         sistemas["Haiku + capa"] = comparacion
+    if local.fuente.eq("llm").all():
+        sistemas["Qwen solo"] = sistema_llm_solo(textos, componente=local)
+    if local.fuente.eq("llm").any():
+        # Las respuestas locales inválidas no se reintentan (D24): esas filas quedan con el respaldo.
+        sistemas[LOCAL] = local
     sistemas["Respaldo"] = sistema_respaldo(textos)
 
     tabla, salidas = {}, {}
@@ -143,10 +151,12 @@ def evaluar(titulo: str, textos: pd.Series, gold: pd.DataFrame) -> tuple[list[st
         tabla[nombre] = metricas(gold, pred)
 
     out = [f"\n# {titulo}\n"]
-    for modelo, datos in [(llm.MODELO, componente), (SONNET, sonnet), (HAIKU, comparacion)]:
+    for modelo, datos in [(llm.MODELO, componente), (SONNET, sonnet), (HAIKU, comparacion), (llm.MODELO_LOCAL, local)]:
         fuentes = ", ".join(f"{n} {f}" for f, n in datos.fuente.value_counts().items())
         out.append(f"- {modelo} · {fuentes}")
-        if not datos.fuente.eq("llm").all():
+        if modelo == llm.MODELO_LOCAL and LOCAL in sistemas and not datos.fuente.eq("llm").all():
+            out.append(f"  - La columna «{LOCAL}» incluye esas filas de respaldo.")
+        elif not datos.fuente.eq("llm").all():
             out.append("  - Comparación incompleta. Se omite la columna exclusiva de ese modelo.")
     out += ["", pd.DataFrame(tabla).to_markdown()]
     d = gold.merge(salidas[COMPONENTE], on="derivacion_id", suffixes=("", "_p"), validate="one_to_one")
@@ -197,6 +207,8 @@ def costo_y_latencia() -> list[str]:
 
 
 def main():
+    # Solo el registro (D24): la evaluación no consulta el modelo local; las respuestas inválidas no se reintentan.
+    os.environ["DERIVACIONES_LOCAL_URL"] = "http://127.0.0.1:9/v1"
     der = leer_entrada(RAIZ / "data/derivaciones.csv").set_index("derivacion_id")
     gold = pd.read_csv(RAIZ / "data/etiquetas.csv")
     est = leer_entrada(RAIZ / "eval/estres.csv")
@@ -214,7 +226,7 @@ def main():
     out += texto + texto_est
     cols = ["derivacion_id", "especialidad", "urgencia"]
     gold_81 = pd.concat([gold[cols], est[cols]], ignore_index=True)
-    sistemas = ["Regla simple", COMPONENTE, "Respaldo"]
+    sistemas = ["Regla simple", COMPONENTE] + [LOCAL] * (LOCAL in salidas and LOCAL in salidas_est) + ["Respaldo"]
     salidas_81 = {n: pd.concat([salidas[n], salidas_est[n]], ignore_index=True) for n in sistemas}
     out.append("\n# Errores por tipo de derivación · 81 textos (paquete y estrés)\n")
     for columna in ("especialidad", "urgencia"):

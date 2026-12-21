@@ -60,6 +60,7 @@ def test_urgente_con_baja_confianza_conserva_prioridad_y_pide_revision(monkeypat
     ("salida", "data/derivaciones.csv", "llm", 120),
     ("salida_respaldo", "data/derivaciones.csv", "respaldo", 120),
     ("salida_estres", "eval/estres.csv", "llm", 41),
+    ("salida_local", "data/derivaciones.csv", "llm", 120),  # D24: solo registro, sin servidor
 ])
 def test_salida_distribuida_reproducible(tmp_path, nombre, entrada, fuente, n):
     ruta = llm.RAIZ / entrada
@@ -68,6 +69,8 @@ def test_salida_distribuida_reproducible(tmp_path, nombre, entrada, fuente, n):
     args = ["--entrada", str(ruta), "--salida", str(salida)]
     if fuente == "respaldo":
         args.append("--sin-llm")
+    if nombre == "salida_local":
+        args += ["--modelo", llm.MODELO_LOCAL]
     cli.main(args)
     publicado = llm.RAIZ / "resultados"
     detalle = tmp_path / (nombre + "_detalle.csv")

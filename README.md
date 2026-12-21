@@ -31,9 +31,18 @@ python -m src.cli --entrada eval/estres.csv --salida resultados/salida_estres.cs
 python -m eval.eda
 ```
 
-- **Modo local.** `DERIVACIONES_SIN_RED=1` desactiva las llamadas externas incluso cuando hay credenciales. Los textos ausentes del registro usan el respaldo. `--sin-llm` omite el modelo y el registro y, por defecto, escribe en `salida_respaldo.csv`.
+- **Sin red.** `DERIVACIONES_SIN_RED=1` desactiva las llamadas externas incluso cuando hay credenciales. Solo deja consultar un servidor en este mismo equipo (`127.0.0.1`, `localhost` o `::1`). Los textos ausentes del registro usan el respaldo. `--sin-llm` omite el modelo y el registro y, por defecto, escribe en `salida_respaldo.csv`.
 - **Consultas nuevas en línea.** Para esta opción se requiere el SDK de Anthropic (versión utilizada 2.23.0) y `ANTHROPIC_API_KEY` en el entorno o en un archivo local `.env`. Mantener las credenciales fuera de la entrega. El modelo predeterminado es `claude-opus-5-5` con esfuerzo `xhigh` ([D21](DECISIONS.md)). El parámetro `--modelo` permite seleccionar otro compatible con el mismo esquema. Sonnet y Haiku usan esfuerzo `low`.
 - **Otro CSV.** Indicar `--entrada archivo.csv --salida resultados/otra.csv`. Se requieren `derivacion_id` único, sin identificadores personales, y `texto`. Se aceptan columnas adicionales. Un archivo con solo cabeceras produce dos CSV vacíos con su esquema. Un texto vacío o bloqueado por privacidad genera una fila de revisión local sin copiar la entrada.
+
+**Modelo local sin costo.** `--modelo local:<nombre>` envía el mismo prompt y el mismo esquema a un servidor compatible con la API de OpenAI en este equipo, sin clave ni internet ([D24](DECISIONS.md)). Se midió con [llama.cpp](https://github.com/ggml-org/llama.cpp) b13584 y Qwen3.5-4B Q4_K_M, un archivo de 2,7 GB con licencia Apache 2.0 publicado en Hugging Face como `unsloth/Qwen3.5-4B-GGUF`.
+
+```bash
+llama-server -m Qwen3.5-4B-Q4_K_M.gguf --host 127.0.0.1 --port 8080 -c 4096 --reasoning off
+python -m src.cli --modelo local:qwen3.5-4b --salida resultados/salida_local.csv
+```
+
+`DERIVACIONES_LOCAL_URL` cambia el servidor, por ejemplo `http://127.0.0.1:11434/v1` para Ollama o `http://127.0.0.1:1234/v1` para LM Studio. Esos servidores no se midieron. Las 161 respuestas medidas están en el registro: sin descargar el modelo, el segundo comando reproduce `salida_local.csv` y `python -m eval.evaluar` recalcula sus métricas sin consultar el servidor.
 
 ## Qué ve la gestora
 
@@ -119,15 +128,15 @@ Por urgencia real, la regla acierta 6 de 23 Urgentes, 5 de 24 Preferentes y 26 d
 
 La primera versión usaba Sonnet 5.5, que con las reglas ya acertaba 40 de 40 prioridades. Para no suponer que un modelo mayor rinde más, se midió Opus 5.5 con esfuerzo `xhigh` en los 81 textos de evaluación. Usó el mismo prompt, el mismo esquema y la misma capa. La regla se fijó antes de ejecutarlo ([D21](DECISIONS.md)): Opus reemplaza a Sonnet solo si baja el costo total de ambos conjuntos sin ningún Urgente → Regular. Un empate favorece a Sonnet.
 
-| 81 textos: 40 oficiales y 41 propios | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
-|---|---:|---:|---:|
-| Costo en puntos con reglas | **1** | 2 | 2 |
-| Costo en puntos del modelo sin reglas | 6 | 11 | 5 |
-| Especialidad correcta | **80/81** | 80/81 | 77/81 |
-| USD por derivación | 0,0114 | 0,0043 | 0,0003 |
-| Latencia p50 y p95, en segundos | 2,9 y 5,6 | 1,8 y 2,4 | 1,4 y 3,1 |
+| 81 textos: 40 oficiales y 41 propios | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 | Qwen3.5-4B local |
+|---|---:|---:|---:|---:|
+| Costo en puntos con reglas | **1** | 2 | 2 | 3 |
+| Costo en puntos del modelo sin reglas | 6 | 11 | 5 | 21 |
+| Especialidad correcta | **80/81** | 80/81 | 77/81 | 69/81 |
+| USD por derivación | 0,0114 | 0,0043 | 0,0003 | 0 |
+| Latencia p50 y p95, en segundos | 2,9 y 5,6 | 1,8 y 2,4 | 1,4 y 3,1 | 25,7 y 64,5 |
 
-Opus cumplió la regla por un punto. En EST-24 propuso Preferente, como la etiqueta, mientras Sonnet pidió revisión. Sin reglas, la diferencia es mayor en el paquete oficial: 3 puntos contra 9. Ese es el conjunto donde las reglas se ajustaron mirando los errores de Sonnet. Haiku sin reglas tiene menos puntos de prioridad, pero erró tres especialidades. Opus no es infalible. En EST-23 propuso Regular para un desmayo y la capa lo envió a revisión. Los conjuntos son pequeños y un caso mueve el resultado. El cambio se hizo porque lo indicaba la regla fijada antes. Opus cuesta unos 11 pesos por derivación y Sonnet unos 4. La mediana de latencia sube un segundo.
+Opus cumplió la regla por un punto. En EST-24 propuso Preferente, como la etiqueta, mientras Sonnet pidió revisión. Sin reglas, la diferencia es mayor en el paquete oficial: 3 puntos contra 9. Ese es el conjunto donde las reglas se ajustaron mirando los errores de Sonnet. Haiku sin reglas tiene menos puntos de prioridad, pero erró tres especialidades. Opus no es infalible. En EST-23 propuso Regular para un desmayo y la capa lo envió a revisión. Los conjuntos son pequeños y un caso mueve el resultado. El cambio se hizo porque lo indicaba la regla fijada antes. Opus cuesta unos 11 pesos por derivación y Sonnet unos 4. La mediana de latencia sube un segundo. Qwen3.5-4B, que corre sin costo en el propio computador, se analiza en [Funciona sin servicios pagados](#funciona-sin-servicios-pagados).
 
 **Fable 5.2 no se midió.** Su precio duplica el de Opus 5.5: USD 8 y 40 por millón de tokens de entrada y salida. Además, no queda margen para medir. Con reglas, el único punto restante es una revisión humana ante un desmayo aislado. Con 81 textos no se puede distinguir entre dos modelos que ya están en el techo. Un piloto con casos nuevos sería la prueba adecuada.
 
@@ -149,16 +158,34 @@ Opus cumplió la regla por un punto. En EST-24 propuso Preferente, como la etiqu
 |---|---|---|
 | Reproducir las 120 salidas, las métricas y las pruebas | Sí | El ZIP trae las respuestas registradas. `DERIVACIONES_SIN_RED=1` impide cualquier llamada externa. |
 | Demo interactiva | Sí | Página estática en un plan gratuito. Pyodide ejecuta en el navegador el ocultamiento, las alarmas, el respaldo y la capa, sin clave. |
-| Clasificar derivaciones nuevas sin conexión | Sí, con el respaldo | `python -m src.cli --sin-llm`. En los 81 textos no bajó ninguna urgencia, pero envió 67 a revisión. |
+| Clasificar derivaciones nuevas sin conexión, con IA | Sí | Qwen3.5-4B en el propio computador, con la misma capa: `--modelo local:qwen3.5-4b`. En los 81 textos no bajó ninguna urgencia y acertó 69 especialidades. |
+| Clasificar derivaciones nuevas sin modelo | Sí, con el respaldo | `python -m src.cli --sin-llm`. En los 81 textos no bajó ninguna urgencia, pero envió 67 a revisión. |
 | Clasificar derivaciones nuevas con Opus 5.5 | No | USD 0,0114 por derivación, unos 11 pesos. |
+
+### Modelo local: Qwen3.5-4B sin costo
+
+Se midió una vez sobre los 81 textos etiquetados y las 80 derivaciones sin etiqueta, con el mismo prompt, el mismo esquema y la misma capa que Opus. La regla se fijó antes de medir ([D24](DECISIONS.md)): solo se recomienda para trabajar sin conexión si mantiene 0 Urgente → Regular con la capa. Corrió con llama.cpp en un notebook de 2 núcleos sin GPU, con otros programas abiertos.
+
+| 81 textos etiquetados | Qwen sin capa | Qwen con capa | Opus con capa |
+|---|---:|---:|---:|
+| Urgente → Regular | 0 | **0** | 0 |
+| Preferente → Regular | 6 | 0 | 0 |
+| Prioridad correcta, sin contar revisiones | 72/79 | 78/79 | 80/80 |
+| Enviadas a revisión humana | 2 | 2 | 1 |
+| Costo en puntos | 21 | 3 | 1 |
+| Especialidad correcta | 69/81 | 69/81 | 80/81 |
+
+Cumplió la regla: con la capa no bajó ninguna urgencia y es la alternativa recomendada para trabajar sin conexión. Las 161 respuestas fueron válidas y ninguna pasó al respaldo; la mediana fue de 26 segundos por derivación. La capa vale más con un modelo débil: corrigió 6 Preferente → Regular, que sin ella sumaban 18 de los 21 puntos.
+
+La debilidad está en la especialidad, que la capa no revisa. Acertó 8 de 15 en Traumatología y 8 de 10 en «Otra». Dos urgencias de Traumatología con pérdida de fuerza en las piernas y de control de la orina, DER-089 y EST-05, conservaron la prioridad Urgente pero quedaron como Salud mental. Con este modelo, la gestora debe confirmar la especialidad antes de asignar la hora. Opus sigue como modelo principal.
 
 ## Costo, privacidad y uso de IA
 
-El registro contiene 403 respuestas válidas: 161 de Opus, 161 de Sonnet y 81 de Haiku, este último sobre un subconjunto de los mismos textos. Con los precios de entrada y salida declarados en [evaluar.py](eval/evaluar.py), el costo estimado por derivación es **USD 0,0114 con Opus**, USD 0,0043 con Sonnet y USD 0,0003 con Haiku. A 950 CLP/USD equivalen a unos 10,9, 4,1 y 0,3 pesos por caso. La suma registrada se estima en USD 2,56. La reproducción local y el respaldo evitan cobros por consultas. El registro cuenta respuestas válidas y excluye intentos fallidos.
+El registro contiene 564 respuestas válidas: 161 de Opus, 161 de Sonnet, 161 de Qwen3.5-4B local y 81 de Haiku, este último sobre un subconjunto de los mismos textos. Con los precios de entrada y salida declarados en [evaluar.py](eval/evaluar.py), el costo estimado por derivación es **USD 0,0114 con Opus**, USD 0,0043 con Sonnet, USD 0,0003 con Haiku y 0 con Qwen local. A 950 CLP/USD equivalen a unos 10,9, 4,1 y 0,3 pesos por caso. La suma registrada se estima en USD 2,56. La reproducción local y el respaldo evitan cobros por consultas. El registro cuenta respuestas válidas y excluye intentos fallidos.
 
 El registro conserva texto ficticio enmascarado. Los patrones tienen límites con nombres libres, formatos desconocidos y negaciones complejas. Para un piloto con datos reales se requiere validación institucional de privacidad, retención y acceso. El ejercicio se limita a la guía ficticia y la revisión humana.
 
-Claude Code asistió en la exploración, el desarrollo inicial, las pruebas y los borradores. Opus 5.5 clasifica las derivaciones. Sonnet 5.5, el modelo de la primera versión, y Haiku 5.5 sirven como comparación. Codex ayudó a auditar, corregir y volver a probar la privacidad, las citas, las negaciones, la concurrencia, el respaldo y la evaluación. Una segunda revisión de esos cambios con Claude Code corrigió dos excesos: una negación que escondía urgencias y un filtro que bloqueaba descripciones clínicas. También volvió lineal el patrón de correo. La comprobación incluyó **140 pruebas**, valores ficticios identificados a mano, comparación de los CSV reproducidos, simulación de fallos y validación de cobertura. La revisión utilizó las respuestas guardadas. El video se preparó con guion y gráficos asistidos por Codex, voz sintética chilena y música original. El [logotipo de UC CHRISTUS](https://www.ucchristus.cl/informacion/uso-de-marca) identifica al convocante del desafío. Las nuevas pruebas de regresión están en [test_regresiones.py](tests/test_regresiones.py) y [test_entrega.py](tests/test_entrega.py).
+Claude Code asistió en la exploración, el desarrollo inicial, las pruebas y los borradores. Opus 5.5 clasifica las derivaciones. Sonnet 5.5, el modelo de la primera versión, y Haiku 5.5 sirven como comparación. Qwen3.5-4B, ejecutado con llama.cpp en el propio computador, cubre el modo sin costo. Codex ayudó a auditar, corregir y volver a probar la privacidad, las citas, las negaciones, la concurrencia, el respaldo y la evaluación. Una segunda revisión de esos cambios con Claude Code corrigió dos excesos: una negación que escondía urgencias y un filtro que bloqueaba descripciones clínicas. También volvió lineal el patrón de correo. La comprobación incluyó **142 pruebas**, valores ficticios identificados a mano, comparación de los CSV reproducidos, simulación de fallos y validación de cobertura. La revisión utilizó las respuestas guardadas. El video se preparó con guion y gráficos asistidos por Codex, voz sintética chilena y música original. El [logotipo de UC CHRISTUS](https://www.ucchristus.cl/informacion/uso-de-marca) identifica al convocante del desafío. Las nuevas pruebas de regresión están en [test_regresiones.py](tests/test_regresiones.py) y [test_entrega.py](tests/test_entrega.py).
 
 ## Propuesta de mejoras
 

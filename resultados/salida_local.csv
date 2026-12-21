@@ -1,0 +1,121 @@
+derivacion_id,especialidad,urgencia,explicacion,confianza
+DER-001,Otra,Regular,"Dato: «Sin dolor de pecho ni falta de aire». El paciente niega síntomas de alarma y solo busca control de rutina, por lo que no requiere urgencia.",0.95
+DER-002,Otra,Regular,Dato: «Evaluación de rinitis alérgica estacional». La rinitis alérgica es una condición crónica estable sin signos de alarma vital ni riesgo inmediato.,0.95
+DER-003,Salud mental,Regular,"Dato: «sin ideas de hacerse daño». El paciente solicita manejo de estrés sin plan ni ideas de suicidio, por lo que no hay riesgo vital inmediato.",0.95
+DER-004,Traumatología,Regular,"Se propone Regular por el siguiente dato de la derivación: «Control posoperatorio de rodilla a los seis meses, sin dolor y con buena movilidad.».",0.95
+DER-005,Otra,Preferente,Preferente: «pérdida progresiva de la audición». Motivo: el detector subió a Preferente: «síntoma que cambia con rapidez».,0.95
+DER-006,Gastroenterología,Urgente,"Dato: «Vómitos con sangre y dolor abdominal intenso». El vómito con sangre (hematemesis) indica sangrado digestivo activo, un signo de riesgo vital que requiere evaluación inmediata.",0.98
+DER-007,Gastroenterología,Preferente,"Dato: «Dificultad progresiva para tragar alimentos sólidos». La disfagia progresiva limita la vida diaria y requiere evaluación, pero no presenta riesgo vital inmediato.",0.95
+DER-008,Cardiología,Regular,Dato: «Control anual de paciente con hipertensión bien controlada». El paciente tiene hipertensión estable sin síntomas de alarma; es un control rutinario anual.,0.95
+DER-009,Dermatología,Regular,"Dato: «Verrugas en las manos, sin dolor ni sangrado». Las verrugas son lesiones benignas sin signos de alarma ni dolor, por lo que la urgencia es regular.",0.95
+DER-010,Salud mental,Urgente,"Dato: «ideas de quitarse la vida con un plan definido». El plan definido para esta semana indica riesgo inminente de suicidio, requiriendo atención inmediata.",0.98
+DER-011,Otra,Regular,Dato: «control de rutina por antecedente familiar». Se trata de un control de rutina sin síntomas de alarma; la cita administrativa no requiere urgencia médica.,0.95
+DER-012,Salud mental,Regular,Dato: «Control de depresión estable». El estado de la depresión es estable y no hay síntomas de alarma ni cambios recientes.,0.95
+DER-013,Otra,Regular,"Dato: «Solicita certificado de aptitud para actividad física, sin síntomas». La solicitud es administrativa (certificado) sin síntomas clínicos ni condiciones que requieran atención médica inmediata.",0.95
+DER-014,Dermatología,Regular,"Dato: «Verrugas en las manos, sin dolor ni sangrado». Las verrugas son lesiones benignas sin signos de alarma ni dolor, por lo que no requieren atención urgente.",0.95
+DER-015,Traumatología,Urgente,Dato: «Fractura expuesta de tibia». La fractura expuesta con sangrado requiere atención inmediata para evitar infección y daño tisular grave.,0.98
+DER-016,Otra,Preferente,"Dato: «Dolor de hombro persistente que limita el trabajo». Dolor crónico de 8 semanas sin mejoría limita la vida diaria, pero no presenta riesgo vital inmediato.",0.95
+DER-017,Salud mental,Regular,"Dato: «Control de depresión estable con tratamiento». El paciente tiene depresión estable en tratamiento sin cambios recientes, por lo que no requiere urgencia.",0.95
+DER-018,Otra,Regular,Dato: «Evaluación de rinitis alérgica estacional». La rinitis alérgica es una condición crónica estable sin signos de alarma vital. Se deriva a inmunología para manejo habitual.,0.95
+DER-019,Dermatología,Regular,"Dato: «Control de dermatitis atópica estable». La condición es estable con tratamiento actual y sin brotes recientes, por lo que no requiere urgencia.",0.95
+DER-020,Otra,Preferente,Preferente: «dificultad leve para tragar». Motivo: el detector subió a Preferente: «dificultad para tragar».,0.95
+DER-021,Salud mental,Regular,"Dato: «Control de depresión estable con tratamiento». El paciente tiene un control estable sin cambios recientes ni síntomas de alarma, por lo que la consulta es de rutina.",0.95
+DER-022,Dermatología,Regular,"Dato: «Acné leve; quiere evaluar tratamiento». El acné leve sin complicaciones ni cambios rápidos requiere evaluación de tratamiento, no urgencia vital.",0.95
+DER-023,Dermatología,Urgente,Se propone Urgente por el siguiente dato de la derivación: «Erupción extensa con fiebre alta y ampollas en la boca».,0.95
+DER-024,Traumatología,Preferente,Se propone Preferente por el siguiente dato de la derivación: «Dolor de rodilla derecha con bloqueo al caminar desde hace un mes tras una torsión».,0.95
+DER-025,Gastroenterología,Regular,"Dato: «Control de colon irritable estable». El paciente tiene un diagnóstico estable sin sangrado ni síntomas alarmantes, por lo que la consulta es para seguimiento rutinario.",0.95
+DER-026,Cardiología,Urgente,Dato: «Desmayo súbito esta mañana con palpitaciones intensas». El desmayo súbito con palpitaciones en un paciente con antecedente de infarto requiere evaluación inmediata por riesgo de evento cardiovascular grave.,0.95
+DER-027,Gastroenterología,Urgente,"Dato: «Deposiciones negras». Las deposiciones negras indican sangrado digestivo activo, un signo de riesgo vital que requiere evaluación inmediata.",0.95
+DER-028,Salud mental,Regular,"Dato: «sin ideas de hacerse daño». El paciente solicita manejo de estrés sin plan ni intención de autolesión, por lo que no cumple criterios de urgencia vital.",0.95
+DER-029,Gastroenterología,Regular,"Dato: «Control de colon irritable estable, sin sangrado». El paciente tiene un diagnóstico estable sin síntomas de alarma ni cambios recientes, por lo que la consulta es de rutina.",0.95
+DER-030,Salud mental,Preferente,Preferente: «dificultad para trabajar». Motivo: el detector subió a Preferente: «limita la vida diaria».,0.95
+DER-031,Salud mental,Preferente,Preferente: «cada semana». Motivo: el detector subió a Preferente: «síntoma nuevo o frecuente».,0.95
+DER-032,Salud mental,Regular,"Dato: «sin ideas de hacerse daño». El paciente solicita manejo de estrés sin ideación suicida ni plan, por lo que no hay riesgo vital inmediato.",0.95
+DER-033,Dermatología,Regular,"Dato: «Control de dermatitis atópica estable». La condición es estable sin brotes recientes, por lo que no requiere atención urgente ni preferente.",0.95
+DER-034,Gastroenterología,Urgente,"Dato: «Vómitos con sangre y dolor abdominal intenso». El vómito con sangre indica sangrado digestivo activo, un signo de riesgo vital que requiere atención inmediata.",0.98
+DER-035,Traumatología,Urgente,Dato: «Fractura expuesta de tibia». La fractura expuesta con sangrado requiere atención inmediata para evitar infección y daño tisular grave.,0.98
+DER-036,Otra,Preferente,Preferente: «dificultad leve para tragar». Motivo: el detector subió a Preferente: «dificultad para tragar».,0.95
+DER-037,Traumatología,Preferente,Preferente: «bloqueo». Motivo: el detector subió a Preferente: «lesión estructural».,0.95
+DER-038,Otra,Preferente,Preferente: «pérdida progresiva de la audición». Motivo: el detector subió a Preferente: «síntoma que cambia con rapidez».,0.95
+DER-039,Gastroenterología,Urgente,"Dato: «Deposiciones negras». Las deposiciones negras indican sangrado digestivo activo, un signo de riesgo vital que requiere evaluación inmediata.",0.95
+DER-040,Cardiología,Urgente,"Dato: «dolor torácico opresivo en reposo desde hace 2 horas». Dolor torácico opresivo con sudoración y náuseas sugiere infarto agudo de miocardio, requiriendo evaluación inmediata.",0.95
+DER-041,Otra,Regular,"Se propone Regular por el siguiente dato de la derivación: «Control posoperatorio de rodilla a los ocho meses, sin dolor y con buena movilidad.».",0.95
+DER-042,Dermatología,Preferente,"Dato: «Psoriasis extensa que no responde al tratamiento tópico». La psoriasis extensa refractaria a tratamiento tópico que afecta la vida laboral requiere evaluación especializada, pero no presenta riesgo vital inmediato.",0.95
+DER-043,Cardiología,Urgente,Dato: «Desmayo súbito esta mañana con palpitaciones intensas». El desmayo súbito con palpitaciones en un paciente con antecedente de infarto requiere evaluación inmediata por riesgo de evento cardiovascular grave.,0.95
+DER-044,Gastroenterología,Regular,"Dato: «colonoscopía de tamizaje a los 50 años, sin síntomas». Es un tamizaje asintomático en un adulto joven sin factores de riesgo alarmantes, por lo que no requiere urgencia.",0.95
+DER-045,Otra,Regular,"Dato: «Consulta por miopía y control de la vista». La consulta es para control de miopía, una condición estable sin síntomas de alarma ni riesgo vital.",0.95
+DER-046,Cardiología,Preferente,Preferente: «nuevo». Motivo: el detector subió a Preferente: «síntoma nuevo o frecuente».,0.95
+DER-047,Dermatología,Regular,Dato: «Acné leve; quiere evaluar tratamiento». El acné leve sin complicaciones ni cambios rápidos no requiere atención urgente ni preferente.,0.95
+DER-048,Cardiología,Preferente,"Dato: «Control por palpitaciones frecuentes desde hace cuatro semanas». Palpitaciones persistentes con extrasístoles requieren evaluación, pero no hay riesgo vital inmediato ni desmayos.",0.92
+DER-049,Otra,Preferente,Preferente: «irradiación». Motivo: el detector subió a Preferente: «lesión estructural».,0.95
+DER-050,Salud mental,Urgente,"Dato: «ideas de quitarse la vida con un plan definido». El plan definido para esta semana indica riesgo inmediato de suicidio, requiriendo atención urgente.",0.98
+DER-051,Gastroenterología,Preferente,Dato: «baja de peso de 4 kg en tres meses». La pérdida de peso significativa sin causa conocida requiere evaluación para descartar patologías digestivas graves.,0.92
+DER-052,Salud mental,Regular,"Dato: «Control anual de colesterol elevado, sin síntomas». El paciente tiene un control estable sin síntomas de alarma; la derivación es para seguimiento rutinario de laboratorio.",0.95
+DER-053,Gastroenterología,Preferente,"Dato: «Dificultad progresiva para tragar alimentos sólidos desde hace seis semanas». La disfagia progresiva limita la vida diaria y requiere evaluación, pero no presenta riesgo vital inmediato.",0.95
+DER-054,Gastroenterología,Preferente,Dato: «baja de peso de 4 kg en dos meses». La pérdida de peso significativa sin sangrado sugiere una patología digestiva progresiva que requiere evaluación especializada.,0.92
+DER-055,Otra,Preferente,Preferente: «irradiación». Motivo: el detector subió a Preferente: «lesión estructural».,0.95
+DER-056,Otra,Preferente,Preferente: «dificultad leve para tragar». Motivo: el detector subió a Preferente: «dificultad para tragar».,0.95
+DER-057,Otra,Regular,Dato: «control de rutina por antecedente familiar». Se trata de una consulta de control sin síntomas de alarma; el antecedente familiar no implica riesgo inmediato.,0.95
+DER-058,Gastroenterología,Regular,Se propone Regular por el siguiente dato de la derivación: «Reflujo ocasional que mejora con la dieta».,0.95
+DER-059,Cardiología,Regular,Dato: «Control anual de paciente con hipertensión bien controlada». El paciente tiene hipertensión estable y niega síntomas de alarma como dolor torácico o palpitaciones.,0.95
+DER-060,Dermatología,Urgente,Se propone Urgente por el siguiente dato de la derivación: «Erupción extensa con fiebre alta y ampollas en la boca».,0.95
+DER-061,Dermatología,Preferente,Se propone Preferente por el siguiente dato de la derivación: «Lunar que cambió de color y de bordes».,0.95
+DER-062,Otra,Regular,"Dato: «Molestia leve de codo por trabajo con computador». El síntoma es leve, mecánico y mejora con reposo, sin signos de alarma ni riesgo vital.",0.95
+DER-063,Cardiología,Regular,Dato: «sin dolor torácico ni palpitaciones». El paciente tiene hipertensión controlada y niega síntomas de alarma como dolor torácico o palpitaciones.,0.95
+DER-064,Otra,Regular,"Dato: «Solicita certificado de aptitud para actividad física, sin síntomas». El paciente solo busca un certificado sin presentar ningún síntoma clínico ni condición inestable.",0.95
+DER-065,Traumatología,Preferente,"Dato: «Dolor de hombro persistente que limita el trabajo». Dolor crónico de hombro con limitación funcional tras 6 semanas sin mejoría, sin signos vitales alarmantes.",0.92
+DER-066,Salud mental,Preferente,"Dato: «Crisis de angustia cada semana». La crisis semanal de angustia limita la vida diaria, pero no presenta riesgo vital inmediato ni plan suicida.",0.95
+DER-067,Traumatología,Regular,"Dato: «Esguince de tobillo hace dos semanas, sin deformidad». Lesión antigua sin complicaciones ni dolor actual; el paciente camina y mejora, por lo que no requiere urgencia.",0.95
+DER-068,Gastroenterología,Urgente,"Dato: «Deposiciones negras». Las deposiciones negras indican sangrado digestivo activo, un signo de riesgo vital que requiere evaluación inmediata.",0.95
+DER-069,Traumatología,Urgente,Dato: «Fractura expuesta de tibia». La fractura expuesta con sangrado requiere atención inmediata para evitar infección y daño tisular grave.,0.98
+DER-070,Cardiología,Urgente,"Dato: «dolor torácico opresivo en reposo desde hace 2 horas». Dolor torácico opresivo en reposo con sudoración sugiere infarto agudo de miocardio, riesgo vital inmediato.",0.95
+DER-071,Salud mental,Preferente,Preferente: «dificultad para trabajar». Motivo: el detector subió a Preferente: «limita la vida diaria».,0.95
+DER-072,Dermatología,Regular,"Dato: «Control de dermatitis atópica estable». La condición es estable sin brotes recientes, por lo que no requiere atención urgente ni preferente.",0.95
+DER-073,Otra,Regular,Dato: «Evaluación de rinitis alérgica estacional». La rinitis alérgica es una condición crónica estable sin signos de alarma vital. Se deriva a inmunología para manejo habitual.,0.95
+DER-074,Otra,Regular,"Dato: «Dolor de talón al caminar desde hace meses». El dolor crónico de talón sin signos vitales alterados requiere valoración de plantillas, no urgencia inmediata.",0.95
+DER-075,Traumatología,Regular,"Dato: «Esguince de tobillo hace dos semanas, sin deformidad». Lesión antigua sin deformidad, con mejora y caminando con apoyo; no hay signos de alarma ni riesgo vital.",0.95
+DER-076,Traumatología,Preferente,Preferente: «bloqueo». Motivo: el detector subió a Preferente: «lesión estructural».,0.95
+DER-077,Cardiología,Urgente,"Dato: «dolor torácico opresivo en reposo desde hace 2 horas». Dolor torácico opresivo con sudoración sugiere infarto agudo de miocardio, riesgo vital inmediato.",0.95
+DER-078,Cardiología,Preferente,"Dato: «Soplo cardíaco nuevo en el control». El soplo cardíaco nuevo indica una posible alteración estructural que requiere evaluación especializada, aunque no hay síntomas agudos.",0.92
+DER-079,Otra,Preferente,Preferente: «pérdida progresiva de la audición». Motivo: el detector subió a Preferente: «síntoma que cambia con rapidez».,0.95
+DER-080,Gastroenterología,Regular,"Dato: «colonoscopía de tamizaje a los 50 años, sin síntomas». Es un tamizaje preventivo en paciente asintomático, sin signos de alarma ni cambios rápidos.",0.95
+DER-081,Otra,Regular,"Dato: «Molestia leve de codo por trabajo con computador». La molestia es leve, mejora con reposo y no presenta signos de alarma ni riesgo vital.",0.95
+DER-082,Cardiología,Urgente,Dato: «Desmayo súbito esta mañana con palpitaciones intensas». El desmayo súbito con palpitaciones en un paciente con antecedente de infarto requiere evaluación inmediata por riesgo de arritmia fatal.,0.95
+DER-083,Traumatología,Regular,"Dato: «Control posoperatorio de rodilla a los ocho meses». Es un control de seguimiento de rodilla sin dolor ni complicaciones, por lo que no requiere urgencia.",0.95
+DER-084,Salud mental,Urgente,"Dato: «pérdida de fuerza en ambas piernas y dificultad para controlar la orina». Síntomas neurológicos graves (parálisis y retención urinaria) sugieren compromiso de médula espinal o cerebro, requiriendo evaluación inmediata.",0.95
+DER-085,Salud mental,Preferente,Preferente: «cada semana». Motivo: el detector subió a Preferente: «síntoma nuevo o frecuente».,0.95
+DER-086,Gastroenterología,Urgente,Dato: «Vómitos con sangre y dolor abdominal intenso». El sangrado digestivo y el dolor intenso son signos de riesgo vital inmediato que requieren evaluación urgente.,0.95
+DER-087,Gastroenterología,Preferente,Se propone Preferente por el siguiente dato de la derivación: «baja de peso de 4 kg en dos meses».,0.92
+DER-088,Dermatología,Preferente,"Dato: «Psoriasis extensa que no responde al tratamiento tópico». La psoriasis extensa refractaria a tratamiento tópico limita la vida diaria y requiere evaluación, pero no presenta riesgo vital inmediato.",0.95
+DER-089,Salud mental,Urgente,Se propone Urgente por el siguiente dato de la derivación: «pérdida de fuerza en ambas piernas y dificultad para controlar la orina».,0.95
+DER-090,Dermatología,Preferente,Se propone Preferente por el siguiente dato de la derivación: «Lunar que cambió de color y de bordes».,0.95
+DER-091,Cardiología,Preferente,Preferente: «nuevo». Motivo: el detector subió a Preferente: «síntoma nuevo o frecuente».,0.95
+DER-092,Cardiología,Preferente,"Dato: «Hipertensión que no baja con dos fármacos». La hipertensión resistente con cifras de 170/100 requiere control especializado, pero no presenta riesgo vital inmediato.",0.95
+DER-093,Traumatología,Regular,Dato: «Dolor de talón al caminar desde hace meses». Dolor crónico en talón sin signos vitales alterados ni compromiso neurológico; requiere evaluación de plantillas y no es urgente.,0.95
+DER-094,Dermatología,Regular,"Dato: «Verrugas en las manos, sin dolor ni sangrado». Las verrugas son lesiones benignas sin signos de alarma ni dolor, por lo que la urgencia es regular.",0.95
+DER-095,Salud mental,Urgente,"Dato: «ideas de quitarse la vida con un plan definido». El plan definido para suicidio esta semana indica riesgo vital inmediato, requiriendo atención urgente.",0.98
+DER-096,Otra,Preferente,Preferente: «irradiación». Motivo: el detector subió a Preferente: «lesión estructural».,0.95
+DER-097,Otra,Regular,"Dato: «Molestia leve de codo por trabajo con computador». El síntoma es leve, mecánico y mejora con reposo, sin signos de alarma ni riesgo vital.",0.95
+DER-098,Salud mental,Urgente,Se propone Urgente por el siguiente dato de la derivación: «pérdida de fuerza en ambas piernas y dificultad para controlar la orina».,0.95
+DER-099,Gastroenterología,Regular,"Dato: «Reflujo ocasional que mejora con la dieta». El reflujo es ocasional y mejora con dieta, sin alarmas como vómitos o pérdida de peso. Es un caso estable.",0.95
+DER-100,Cardiología,Preferente,"Dato: «palpitaciones frecuentes desde hace tres semanas». Palpitaciones persistentes con extrasístoles requieren evaluación, pero sin riesgo vital inmediato.",0.92
+DER-101,Traumatología,Regular,Dato: «Dolor de talón al caminar desde hace meses». Dolor crónico en un solo punto sin signos vitales alterados ni riesgo inmediato; compatible con plantillas o esguince antiguo.,0.95
+DER-102,Otra,Regular,"Dato: «Control anual de colesterol elevado, sin síntomas». Es un control de laboratorio estable sin síntomas de alarma ni cambios rápidos.",0.95
+DER-103,Salud mental,Preferente,"Dato: «Ánimo bajo y poco sueño desde hace dos meses». Síntomas de depresión crónica sin plan suicida ni riesgo vital inmediato, limitando la vida diaria.",0.92
+DER-104,Dermatología,Preferente,"Dato: «Psoriasis extensa que no responde al tratamiento tópico». La psoriasis extensa refractaria a tratamiento tópico limita la vida diaria y requiere evaluación especializada, pero no presenta riesgo vital inmediato.",0.95
+DER-105,Cardiología,Preferente,"Dato: «cifras de 170/100 en los últimos controles». Presión arterial no controlada a pesar de dos fármacos requiere evaluación especializada, pero sin riesgo vital inmediato.",0.95
+DER-106,Otra,Regular,"Dato: «Solicita certificado de aptitud para actividad física, sin síntomas». La solicitud es solo administrativa (certificado) sin síntomas clínicos ni alteraciones en los exámenes.",0.95
+DER-107,Traumatología,Preferente,"Dato: «Dolor de hombro persistente que limita el trabajo». Dolor crónico de hombro sin mejoría tras 8 semanas de tratamiento limita la vida diaria, sin riesgo vital inmediato.",0.95
+DER-108,Dermatología,Regular,Dato: «Acné leve; quiere evaluar tratamiento». El acné leve sin complicaciones ni cambios rápidos no requiere atención urgente ni preferente.,0.95
+DER-109,Dermatología,Preferente,Se propone Preferente por el siguiente dato de la derivación: «Lunar que cambió de color y de bordes».,0.95
+DER-110,Gastroenterología,Preferente,Dato: «Dificultad progresiva para tragar alimentos sólidos». La dificultad progresiva para tragar (disfagia) sin riesgo inmediato requiere evaluación por Gastroenterología.,0.95
+DER-111,Otra,Regular,"Dato: «Consulta por miopía y control de la vista». La consulta es para control de miopía, una condición estable sin síntomas de alarma ni riesgo vital.",0.95
+DER-112,Otra,Regular,Dato: «Control anual de colesterol elevado». Es un control anual sin síntomas ni alarma; la especialidad no coincide con Medicina Interna.,0.95
+DER-113,Gastroenterología,Regular,"Dato: «colonoscopía de tamizaje a los 50 años, sin síntomas». Se solicita un estudio de tamizaje en paciente asintomático, sin signos de alarma ni cambios en su condición estable.",0.95
+DER-114,Otra,Regular,"Dato: «Consulta por miopía y control de la vista». La consulta es para control de vista y miopía, sin síntomas de alarma ni riesgo vital.",0.95
+DER-115,Cardiología,Preferente,"Dato: «Control por palpitaciones frecuentes desde hace cuatro semanas». Palpitaciones persistentes con extrasístoles requieren evaluación, pero sin riesgo vital inmediato ni desmayos.",0.92
+DER-116,Gastroenterología,Regular,Se propone Regular por el siguiente dato de la derivación: «Reflujo ocasional que mejora con la dieta».,0.95
+DER-117,Gastroenterología,Regular,Dato: «Control de colon irritable estable». El paciente tiene un diagnóstico estable sin sangrado ni síntomas de alarma; la derivación es para seguimiento rutinario.,0.95
+DER-118,Dermatología,Urgente,Se propone Urgente por el siguiente dato de la derivación: «Erupción extensa con fiebre alta y ampollas en la boca».,0.95
+DER-119,Traumatología,Regular,"Dato: «Esguince de tobillo hace dos semanas». Lesión antigua sin deformidad, mejora progresiva y sin signos de alarma. No requiere atención inmediata.",0.95
+DER-120,Cardiología,Preferente,"Dato: «Hipertensión que no baja con dos fármacos». La hipertensión resistente con cifras de 170/100 limita la vida diaria y requiere evaluación especializada, pero no presenta riesgo vital inmediato.",0.95

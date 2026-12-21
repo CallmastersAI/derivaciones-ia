@@ -6,6 +6,8 @@ import os
 import re
 import threading
 import time
+import urllib.parse
+import urllib.request
 import warnings
 from pathlib import Path
 from typing import Literal
@@ -19,6 +21,9 @@ REGISTRO = RAIZ / "resultados/llm_registro.jsonl"
 MODELO = "claude-opus-5-5"  # elegido con la regla fijada antes de medir (D21)
 # Una sola configuración por modelo: la clave del registro (modelo|versión|texto) no necesita el esfuerzo.
 ESFUERZO = {"claude-opus-5-5": "xhigh"}
+# Modo sin costo (D24): «local:<nombre>» usa un servidor compatible con la API de OpenAI en este equipo.
+MODELO_LOCAL = "local:qwen3.5-4b"
+_EQUIPO = {"127.0.0.1", "localhost", "::1"}
 
 ESPECIALIDADES = ["Cardiología", "Traumatología", "Dermatología", "Gastroenterología", "Salud mental", "Otra"]
 URGENCIAS = ["Urgente", "Preferente", "Regular", "Revisión humana"]
@@ -186,7 +191,39 @@ def _guardar(fila: dict):
         _firma = _estado()
 
 
+def _llamar_local(texto: str, modelo: str) -> tuple[str, dict]:
+    """llama.cpp, Ollama, Jan o LM Studio en este equipo: sin clave, sin costo y sin salir a internet."""
+    url = os.getenv("DERIVACIONES_LOCAL_URL", "http://127.0.0.1:8080/v1").rstrip("/")
+    if os.getenv("DERIVACIONES_SIN_RED") == "1" and urllib.parse.urlsplit(url).hostname not in _EQUIPO:
+        raise ErrorLLM("servidor fuera de este equipo y red desactivada")
+    cuerpo = {
+        "model": modelo.removeprefix("local:"), "temperature": 0, "max_tokens": 600,
+        "messages": [{"role": "system", "content": SISTEMA}, {"role": "user", "content": f"Derivación:\n{texto}"}],
+        "response_format": {"type": "json_schema",
+                            "json_schema": {"name": "derivacion", "strict": True, "schema": ESQUEMA}},
+    }
+    pedido = urllib.request.Request(f"{url}/chat/completions", json.dumps(cuerpo).encode("utf-8"),
+                                    {"Content-Type": "application/json"})
+    t0 = time.perf_counter()
+    try:
+        # Sin proxy: la consulta va directo al servidor local.
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(pedido, timeout=600) as r:
+            datos = json.load(r)
+        opcion = datos["choices"][0]
+        salida = opcion["message"]["content"]
+        uso = {"modelo": modelo, "tokens_in": datos["usage"]["prompt_tokens"],
+               "tokens_out": datos["usage"]["completion_tokens"],
+               "latencia_s": round(time.perf_counter() - t0, 2), "esfuerzo": "sin razonamiento"}
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:  # caído, lento o respuesta rara
+        raise ErrorLLM(f"servidor local: {type(exc).__name__}") from exc
+    if opcion.get("finish_reason") != "stop" or not isinstance(salida, str):
+        raise ErrorLLM(f"servidor local: finish_reason={opcion.get('finish_reason')}")
+    return salida, uso
+
+
 def _llamar(texto: str, modelo: str) -> tuple[str, dict]:
+    if modelo.startswith("local:"):
+        return _llamar_local(texto, modelo)
     if os.getenv("DERIVACIONES_SIN_RED") == "1":
         raise ErrorLLM("sin respuesta local y red desactivada")
     try:

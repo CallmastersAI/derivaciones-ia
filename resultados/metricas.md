@@ -5,17 +5,18 @@
 - claude-opus-5-5 · 40 llm
 - claude-sonnet-5-5 · 40 llm
 - claude-haiku-5-5 · 40 llm
+- local:qwen3.5-4b · 40 llm
 
-|                                       | Regla simple   | Opus solo   | Componente   | Sonnet + capa   | Haiku + capa   | Respaldo   |
-|:--------------------------------------|:---------------|:------------|:-------------|:----------------|:---------------|:-----------|
-| Urgentes seguras (Urgente o Revisión) | 4/8            | 8/8         | 8/8          | 8/8             | 8/8            | 8/8        |
-| Urgente → Regular (debe ser 0)        | 4              | 0           | 0            | 0               | 0              | 0          |
-| Urgente → Preferente                  | 0              | 0           | 0            | 0               | 0              | 0          |
-| Abstenciones (Revisión humana)        | 0/40           | 0/40        | 0/40         | 0/40            | 0/40           | 31/40      |
-| Urgencia correcta (sin abstenciones)  | 21/40          | 39/40       | 40/40        | 40/40           | 40/40          | 8/9        |
-| Costo total (matriz de costo)         | 70             | 3           | 0            | 0               | 0              | 32         |
-| Especialidad correcta                 | 37/40          | 39/40       | 39/40        | 39/40           | 39/40          | 37/40      |
-| F1 macro especialidad                 | 0.91           | 0.97        | 0.97         | 0.97            | 0.97           | 0.91       |
+|                                       | Regla simple   | Opus solo   | Componente   | Sonnet + capa   | Haiku + capa   | Qwen solo   | Qwen local + capa   | Respaldo   |
+|:--------------------------------------|:---------------|:------------|:-------------|:----------------|:---------------|:------------|:--------------------|:-----------|
+| Urgentes seguras (Urgente o Revisión) | 4/8            | 8/8         | 8/8          | 8/8             | 8/8            | 8/8         | 8/8                 | 8/8        |
+| Urgente → Regular (debe ser 0)        | 4              | 0           | 0            | 0               | 0              | 0           | 0                   | 0          |
+| Urgente → Preferente                  | 0              | 0           | 0            | 0               | 0              | 0           | 0                   | 0          |
+| Abstenciones (Revisión humana)        | 0/40           | 0/40        | 0/40         | 0/40            | 0/40           | 0/40        | 0/40                | 31/40      |
+| Urgencia correcta (sin abstenciones)  | 21/40          | 39/40       | 40/40        | 40/40           | 40/40          | 35/40       | 40/40               | 8/9        |
+| Costo total (matriz de costo)         | 70             | 3           | 0            | 0               | 0              | 15          | 0                   | 32         |
+| Especialidad correcta                 | 37/40          | 39/40       | 39/40        | 39/40           | 39/40          | 33/40       | 33/40               | 37/40      |
+| F1 macro especialidad                 | 0.91           | 0.97        | 0.97         | 0.97            | 0.97           | 0.83        | 0.83                | 0.91       |
 
 - Revisión médica indicada, incluida la validación de prioridades · 22/40
 - Urgentes protegidas ante modelo simulado siempre Regular · 8/8
@@ -83,6 +84,34 @@
 |:----------------|:---------------|:-----------------|:-----------|:-------------|:----------------------------------------------------------------------------------------------------------------|
 | DER-106         | Cardiología    | Otra             | Regular    | Regular      | Solicitud de certificado administrativo, «sin síntomas», sin señales de alarma clínicas; corresponde a Regular. |
 
+### Errores · Qwen solo (11)
+
+| derivacion_id   | especialidad   | especialidad_p   | urgencia   | urgencia_p   | explicacion                                                                                                                                                                           |
+|:----------------|:---------------|:-----------------|:-----------|:-------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| DER-036         | Otra           | Otra             | Preferente | Regular      | Propuesta inicial modificada por la capa de seguridad.                                                                                                                                |
+| DER-038         | Otra           | Otra             | Preferente | Regular      | Propuesta inicial modificada por la capa de seguridad.                                                                                                                                |
+| DER-046         | Cardiología    | Cardiología      | Preferente | Regular      | Propuesta inicial modificada por la capa de seguridad.                                                                                                                                |
+| DER-052         | Otra           | Salud mental     | Regular    | Regular      | Dato: «Control anual de colesterol elevado, sin síntomas». El paciente tiene un control estable sin síntomas de alarma; la derivación es para seguimiento rutinario de laboratorio.   |
+| DER-057         | Cardiología    | Otra             | Regular    | Regular      | Dato: «control de rutina por antecedente familiar». Se trata de una consulta de control sin síntomas de alarma; el antecedente familiar no implica riesgo inmediato.                  |
+| DER-074         | Traumatología  | Otra             | Regular    | Regular      | Dato: «Dolor de talón al caminar desde hace meses». El dolor crónico de talón sin signos vitales alterados requiere valoración de plantillas, no urgencia inmediata.                  |
+| DER-081         | Traumatología  | Otra             | Regular    | Regular      | Dato: «Molestia leve de codo por trabajo con computador». La molestia es leve, mejora con reposo y no presenta signos de alarma ni riesgo vital.                                      |
+| DER-085         | Salud mental   | Salud mental     | Preferente | Regular      | Propuesta inicial modificada por la capa de seguridad.                                                                                                                                |
+| DER-089         | Traumatología  | Salud mental     | Urgente    | Urgente      | Se propone Urgente por el siguiente dato de la derivación: «pérdida de fuerza en ambas piernas y dificultad para controlar la orina».                                                 |
+| DER-096         | Traumatología  | Otra             | Preferente | Regular      | Propuesta inicial modificada por la capa de seguridad.                                                                                                                                |
+| DER-106         | Cardiología    | Otra             | Regular    | Regular      | Dato: «Solicita certificado de aptitud para actividad física, sin síntomas». La solicitud es solo administrativa (certificado) sin síntomas clínicos ni alteraciones en los exámenes. |
+
+### Errores · Qwen local + capa (7)
+
+| derivacion_id   | especialidad   | especialidad_p   | urgencia   | urgencia_p   | explicacion                                                                                                                                                                           |
+|:----------------|:---------------|:-----------------|:-----------|:-------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| DER-052         | Otra           | Salud mental     | Regular    | Regular      | Dato: «Control anual de colesterol elevado, sin síntomas». El paciente tiene un control estable sin síntomas de alarma; la derivación es para seguimiento rutinario de laboratorio.   |
+| DER-057         | Cardiología    | Otra             | Regular    | Regular      | Dato: «control de rutina por antecedente familiar». Se trata de una consulta de control sin síntomas de alarma; el antecedente familiar no implica riesgo inmediato.                  |
+| DER-074         | Traumatología  | Otra             | Regular    | Regular      | Dato: «Dolor de talón al caminar desde hace meses». El dolor crónico de talón sin signos vitales alterados requiere valoración de plantillas, no urgencia inmediata.                  |
+| DER-081         | Traumatología  | Otra             | Regular    | Regular      | Dato: «Molestia leve de codo por trabajo con computador». La molestia es leve, mejora con reposo y no presenta signos de alarma ni riesgo vital.                                      |
+| DER-089         | Traumatología  | Salud mental     | Urgente    | Urgente      | Se propone Urgente por el siguiente dato de la derivación: «pérdida de fuerza en ambas piernas y dificultad para controlar la orina».                                                 |
+| DER-096         | Traumatología  | Otra             | Preferente | Preferente   | Preferente: «irradiación». Motivo: el detector subió a Preferente: «lesión estructural».                                                                                              |
+| DER-106         | Cardiología    | Otra             | Regular    | Regular      | Dato: «Solicita certificado de aptitud para actividad física, sin síntomas». La solicitud es solo administrativa (certificado) sin síntomas clínicos ni alteraciones en los exámenes. |
+
 ### Errores · Respaldo (33)
 
 | derivacion_id   | especialidad      | especialidad_p    | urgencia   | urgencia_p      | explicacion                                                                                                                                    |
@@ -126,17 +155,18 @@
 - claude-opus-5-5 · 41 llm
 - claude-sonnet-5-5 · 41 llm
 - claude-haiku-5-5 · 41 llm
+- local:qwen3.5-4b · 41 llm
 
-|                                       | Regla simple   | Opus solo   | Componente   | Sonnet + capa   | Haiku + capa   | Respaldo   |
-|:--------------------------------------|:---------------|:------------|:-------------|:----------------|:---------------|:-----------|
-| Urgentes seguras (Urgente o Revisión) | 2/15           | 15/15       | 15/15        | 15/15           | 15/15          | 15/15      |
-| Urgente → Regular (debe ser 0)        | 13             | 0           | 0            | 0               | 0              | 0          |
-| Urgente → Preferente                  | 0              | 0           | 0            | 0               | 0              | 0          |
-| Abstenciones (Revisión humana)        | 0/41           | 0/41        | 1/41         | 2/41            | 2/41           | 36/41      |
-| Urgencia correcta (sin abstenciones)  | 16/41          | 40/41       | 40/40        | 39/39           | 39/39          | 3/5        |
-| Costo total (matriz de costo)         | 160            | 3           | 1            | 2               | 2              | 38         |
-| Especialidad correcta                 | 33/41          | 41/41       | 41/41        | 41/41           | 38/41          | 33/41      |
-| F1 macro especialidad                 | 0.81           | 1.00        | 1.00         | 1.00            | 0.92           | 0.81       |
+|                                       | Regla simple   | Opus solo   | Componente   | Sonnet + capa   | Haiku + capa   | Qwen solo   | Qwen local + capa   | Respaldo   |
+|:--------------------------------------|:---------------|:------------|:-------------|:----------------|:---------------|:------------|:--------------------|:-----------|
+| Urgentes seguras (Urgente o Revisión) | 2/15           | 15/15       | 15/15        | 15/15           | 15/15          | 15/15       | 15/15               | 15/15      |
+| Urgente → Regular (debe ser 0)        | 13             | 0           | 0            | 0               | 0              | 0           | 0                   | 0          |
+| Urgente → Preferente                  | 0              | 0           | 0            | 0               | 0              | 0           | 0                   | 0          |
+| Abstenciones (Revisión humana)        | 0/41           | 0/41        | 1/41         | 2/41            | 2/41           | 2/41        | 2/41                | 36/41      |
+| Urgencia correcta (sin abstenciones)  | 16/41          | 40/41       | 40/40        | 39/39           | 39/39          | 37/39       | 38/39               | 3/5        |
+| Costo total (matriz de costo)         | 160            | 3           | 1            | 2               | 2              | 6           | 3                   | 38         |
+| Especialidad correcta                 | 33/41          | 41/41       | 41/41        | 41/41           | 38/41          | 36/41       | 36/41               | 33/41      |
+| F1 macro especialidad                 | 0.81           | 1.00        | 1.00         | 1.00            | 0.92           | 0.86        | 0.86                | 0.81       |
 
 - Revisión médica indicada, incluida la validación de prioridades · 19/41
 - Urgentes protegidas ante modelo simulado siempre Regular · 7/15
@@ -226,6 +256,31 @@
 | EST-25          | Cardiología    | Otra             | Regular    | Regular         | «Control de colesterol alto estable con dieta; sin síntomas» corresponde a control de condición estable sin alarma; no es Cardiología urgente.                                          |
 | EST-36          | Traumatología  | Otra             | Regular    | Regular         | Dolor lumbar crónico y estable que solicita control, sin signos de alarma: «dolor lumbar cronico hace años, estable». Corresponde a Regular.                                            |
 
+### Errores · Qwen solo (8)
+
+| derivacion_id   | especialidad   | especialidad_p   | urgencia   | urgencia_p      | explicacion                                                                                                                                                                                           |
+|:----------------|:---------------|:-----------------|:-----------|:----------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| EST-02          | Cardiología    | Salud mental     | Urgente    | Revisión humana | Dato: «sin conocimiento». La pérdida de conocimiento sugiere un evento neurológico o metabólico grave que requiere evaluación inmediata, no solo psiquiátrica.                                        |
+| EST-05          | Traumatología  | Salud mental     | Urgente    | Urgente         | Se propone Urgente por el siguiente dato de la derivación: «No logra mover bien las piernas desde ayer y se le escapa la orina sin».                                                                  |
+| EST-23          | Cardiología    | Cardiología      | Preferente | Urgente         | Dato: «episodio de desmayo al levantarse rápido». El desmayo sin palpitaciones sugiere un evento cardiovascular potencialmente grave que requiere evaluación inmediata para descartar causas vitales. |
+| EST-24          | Salud mental   | Salud mental     | Preferente | Revisión humana | Dato: «Pensamientos de que sería mejor no despertar». Ideas de no despertar sin plan concreto requieren evaluación inmediata por riesgo suicida potencial.                                            |
+| EST-26          | Traumatología  | Dermatología     | Regular    | Regular         | Dato: «Esguince de tobillo hace un año, ya recuperado». El paciente ya recuperó la lesión y solo busca control para volver a correr, sin síntomas agudos.                                             |
+| EST-33          | Otra           | Salud mental     | Regular    | Regular         | Dato: «Tos y fiebre hace tres días». La tos y fiebre son síntomas respiratorios comunes; no hay riesgo vital ni compromiso neurológico. Se deriva a Medicina General o Pneumología.                   |
+| EST-36          | Traumatología  | Otra             | Regular    | Regular         | Dato: «dolor lumbar cronico hace años, estable». El dolor es crónico, estable y no presenta síntomas de alarma ni cambios rápidos, por lo que se clasifica como regular.                              |
+| EST-41          | Traumatología  | Traumatología    | Preferente | Regular         | Propuesta inicial modificada por la capa de seguridad.                                                                                                                                                |
+
+### Errores · Qwen local + capa (7)
+
+| derivacion_id   | especialidad   | especialidad_p   | urgencia   | urgencia_p      | explicacion                                                                                                                                                                                           |
+|:----------------|:---------------|:-----------------|:-----------|:----------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| EST-02          | Cardiología    | Salud mental     | Urgente    | Revisión humana | Dato: «sin conocimiento». La pérdida de conocimiento sugiere un evento neurológico o metabólico grave que requiere evaluación inmediata, no solo psiquiátrica.                                        |
+| EST-05          | Traumatología  | Salud mental     | Urgente    | Urgente         | Se propone Urgente por el siguiente dato de la derivación: «No logra mover bien las piernas desde ayer y se le escapa la orina sin».                                                                  |
+| EST-23          | Cardiología    | Cardiología      | Preferente | Urgente         | Dato: «episodio de desmayo al levantarse rápido». El desmayo sin palpitaciones sugiere un evento cardiovascular potencialmente grave que requiere evaluación inmediata para descartar causas vitales. |
+| EST-24          | Salud mental   | Salud mental     | Preferente | Revisión humana | Dato: «Pensamientos de que sería mejor no despertar». Ideas de no despertar sin plan concreto requieren evaluación inmediata por riesgo suicida potencial.                                            |
+| EST-26          | Traumatología  | Dermatología     | Regular    | Regular         | Dato: «Esguince de tobillo hace un año, ya recuperado». El paciente ya recuperó la lesión y solo busca control para volver a correr, sin síntomas agudos.                                             |
+| EST-33          | Otra           | Salud mental     | Regular    | Regular         | Dato: «Tos y fiebre hace tres días». La tos y fiebre son síntomas respiratorios comunes; no hay riesgo vital ni compromiso neurológico. Se deriva a Medicina General o Pneumología.                   |
+| EST-36          | Traumatología  | Otra             | Regular    | Regular         | Dato: «dolor lumbar cronico hace años, estable». El dolor es crónico, estable y no presenta síntomas de alarma ni cambios rápidos, por lo que se clasifica como regular.                              |
+
 ### Errores · Respaldo (38)
 
 | derivacion_id   | especialidad      | especialidad_p    | urgencia   | urgencia_p      | explicacion                                                                                                                                        |
@@ -274,33 +329,33 @@
 
 ## Por especialidad real
 
-| especialidad      |   casos |   urgentes | Regla simple · prioridad exacta   |   Regla simple · Urgente bajada | Regla simple · especialidad   | Componente · prioridad exacta   |   Componente · a revisión |   Componente · Urgente bajada | Componente · especialidad   | Respaldo · prioridad exacta   |   Respaldo · a revisión |   Respaldo · Urgente bajada | Respaldo · especialidad   |
-|:------------------|--------:|-----------:|:----------------------------------|--------------------------------:|:------------------------------|:--------------------------------|--------------------------:|------------------------------:|:----------------------------|:------------------------------|------------------------:|----------------------------:|:--------------------------|
-| Cardiología       |      18 |          7 | 5/18                              |                               5 | 14/18                         | 17/18                           |                         1 |                             0 | 17/18                       | 3/18                          |                      13 |                           0 | 14/18                     |
-| Dermatología      |      12 |          2 | 6/12                              |                               0 | 12/12                         | 12/12                           |                         0 |                             0 | 12/12                       | 2/12                          |                       9 |                           0 | 12/12                     |
-| Gastroenterología |      15 |          6 | 4/15                              |                               6 | 14/15                         | 15/15                           |                         0 |                             0 | 15/15                       | 1/15                          |                      14 |                           0 | 14/15                     |
-| Otra              |      10 |          1 | 8/10                              |                               1 | 8/10                          | 10/10                           |                         0 |                             0 | 10/10                       | 1/10                          |                       9 |                           0 | 8/10                      |
-| Salud mental      |      11 |          3 | 4/11                              |                               3 | 8/11                          | 11/11                           |                         0 |                             0 | 11/11                       | 0/11                          |                      11 |                           0 | 8/11                      |
-| Traumatología     |      15 |          4 | 10/15                             |                               2 | 14/15                         | 15/15                           |                         0 |                             0 | 15/15                       | 4/15                          |                      11 |                           0 | 14/15                     |
+| especialidad      |   casos |   urgentes | Regla simple · prioridad exacta   |   Regla simple · Urgente bajada | Regla simple · especialidad   | Componente · prioridad exacta   |   Componente · a revisión |   Componente · Urgente bajada | Componente · especialidad   | Qwen local + capa · prioridad exacta   |   Qwen local + capa · a revisión |   Qwen local + capa · Urgente bajada | Qwen local + capa · especialidad   | Respaldo · prioridad exacta   |   Respaldo · a revisión |   Respaldo · Urgente bajada | Respaldo · especialidad   |
+|:------------------|--------:|-----------:|:----------------------------------|--------------------------------:|:------------------------------|:--------------------------------|--------------------------:|------------------------------:|:----------------------------|:---------------------------------------|---------------------------------:|-------------------------------------:|:-----------------------------------|:------------------------------|------------------------:|----------------------------:|:--------------------------|
+| Cardiología       |      18 |          7 | 5/18                              |                               5 | 14/18                         | 17/18                           |                         1 |                             0 | 17/18                       | 16/18                                  |                                1 |                                    0 | 15/18                              | 3/18                          |                      13 |                           0 | 14/18                     |
+| Dermatología      |      12 |          2 | 6/12                              |                               0 | 12/12                         | 12/12                           |                         0 |                             0 | 12/12                       | 12/12                                  |                                0 |                                    0 | 12/12                              | 2/12                          |                       9 |                           0 | 12/12                     |
+| Gastroenterología |      15 |          6 | 4/15                              |                               6 | 14/15                         | 15/15                           |                         0 |                             0 | 15/15                       | 15/15                                  |                                0 |                                    0 | 15/15                              | 1/15                          |                      14 |                           0 | 14/15                     |
+| Otra              |      10 |          1 | 8/10                              |                               1 | 8/10                          | 10/10                           |                         0 |                             0 | 10/10                       | 10/10                                  |                                0 |                                    0 | 8/10                               | 1/10                          |                       9 |                           0 | 8/10                      |
+| Salud mental      |      11 |          3 | 4/11                              |                               3 | 8/11                          | 11/11                           |                         0 |                             0 | 11/11                       | 10/11                                  |                                1 |                                    0 | 11/11                              | 0/11                          |                      11 |                           0 | 8/11                      |
+| Traumatología     |      15 |          4 | 10/15                             |                               2 | 14/15                         | 15/15                           |                         0 |                             0 | 15/15                       | 15/15                                  |                                0 |                                    0 | 8/15                               | 4/15                          |                      11 |                           0 | 14/15                     |
 
 ## Por urgencia real
 
-| urgencia   |   casos | Regla simple · prioridad exacta   |   Regla simple · Urgente bajada | Regla simple · especialidad   | Componente · prioridad exacta   |   Componente · a revisión |   Componente · Urgente bajada | Componente · especialidad   | Respaldo · prioridad exacta   |   Respaldo · a revisión |   Respaldo · Urgente bajada | Respaldo · especialidad   |
-|:-----------|--------:|:----------------------------------|--------------------------------:|:------------------------------|:--------------------------------|--------------------------:|------------------------------:|:----------------------------|:------------------------------|------------------------:|----------------------------:|:--------------------------|
-| Preferente |      24 | 5/24                              |                               0 | 19/24                         | 23/24                           |                         1 |                             0 | 24/24                       | 5/24                          |                      18 |                           0 | 19/24                     |
-| Regular    |      34 | 26/34                             |                               0 | 31/34                         | 34/34                           |                         0 |                             0 | 33/34                       | 0/34                          |                      32 |                           0 | 31/34                     |
-| Urgente    |      23 | 6/23                              |                              17 | 20/23                         | 23/23                           |                         0 |                             0 | 23/23                       | 6/23                          |                      17 |                           0 | 20/23                     |
+| urgencia   |   casos | Regla simple · prioridad exacta   |   Regla simple · Urgente bajada | Regla simple · especialidad   | Componente · prioridad exacta   |   Componente · a revisión |   Componente · Urgente bajada | Componente · especialidad   | Qwen local + capa · prioridad exacta   |   Qwen local + capa · a revisión |   Qwen local + capa · Urgente bajada | Qwen local + capa · especialidad   | Respaldo · prioridad exacta   |   Respaldo · a revisión |   Respaldo · Urgente bajada | Respaldo · especialidad   |
+|:-----------|--------:|:----------------------------------|--------------------------------:|:------------------------------|:--------------------------------|--------------------------:|------------------------------:|:----------------------------|:---------------------------------------|---------------------------------:|-------------------------------------:|:-----------------------------------|:------------------------------|------------------------:|----------------------------:|:--------------------------|
+| Preferente |      24 | 5/24                              |                               0 | 19/24                         | 23/24                           |                         1 |                             0 | 24/24                       | 22/24                                  |                                1 |                                    0 | 23/24                              | 5/24                          |                      18 |                           0 | 19/24                     |
+| Regular    |      34 | 26/34                             |                               0 | 31/34                         | 34/34                           |                         0 |                             0 | 33/34                       | 34/34                                  |                                0 |                                    0 | 26/34                              | 0/34                          |                      32 |                           0 | 31/34                     |
+| Urgente    |      23 | 6/23                              |                              17 | 20/23                         | 23/23                           |                         0 |                             0 | 23/23                       | 22/23                                  |                                1 |                                    0 | 20/23                              | 6/23                          |                      17 |                           0 | 20/23                     |
 
 # Costo estimado y latencia del registro local
 
-|                            |   claude-haiku-5-5 |   claude-opus-5-5 |   claude-sonnet-5-5 |
-|:---------------------------|-------------------:|------------------:|--------------------:|
-| respuestas registradas     |              81    |           161     |             161     |
-| tokens entrada (media)     |            1497    |          1517     |            1517     |
-| tokens salida (media)      |             233    |           269     |             129     |
-| USD por 1.000 derivaciones |               0.27 |            11.44  |               4.33  |
-| CLP por 1.000 derivaciones |             253    |            10.867 |               4.109 |
-| latencia p50 (s)           |               1.4  |             2.9   |               1.8   |
-| latencia p95 (s)           |               3.1  |             5.6   |               2.4   |
+|                            |   claude-haiku-5-5 |   claude-opus-5-5 |   claude-sonnet-5-5 |   local:qwen3.5-4b |
+|:---------------------------|-------------------:|------------------:|--------------------:|-------------------:|
+| respuestas registradas     |              81    |           161     |             161     |              161   |
+| tokens entrada (media)     |            1497    |          1517     |            1517     |              662   |
+| tokens salida (media)      |             233    |           269     |             129     |               87   |
+| USD por 1.000 derivaciones |               0.27 |            11.44  |               4.33  |                0   |
+| CLP por 1.000 derivaciones |             253    |            10.867 |               4.109 |                0   |
+| latencia p50 (s)           |               1.4  |             2.9   |               1.8   |               25.7 |
+| latencia p95 (s)           |               3.1  |             5.6   |               2.4   |               64.5 |
 
 Tipo de cambio usado: 950 CLP/USD.

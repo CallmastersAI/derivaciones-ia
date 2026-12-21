@@ -82,14 +82,14 @@
   </section>
 
   <section class="seccion" id="comparacion" aria-labelledby="t-comparacion">
-    <h2 id="t-comparacion">Seis sistemas, la misma matriz de costo</h2>
+    <h2 id="t-comparacion">Ocho sistemas, la misma matriz de costo</h2>
     <p class="bajada">La matriz castiga más el error peligroso: Urgente → Regular cuesta 10 puntos, Urgente → Preferente 5, Preferente → Regular 3, Regular → Urgente 2 y cualquier otro error o abstención 1.</p>
     <div class="conmutador" role="group" aria-label="Conjunto de evaluación">
       <button type="button" data-tabla="paquete" aria-pressed="true">Paquete · 40 etiquetadas</button>
       <button type="button" data-tabla="estres" aria-pressed="false">Casos propios · 41</button>
     </div>
     <div class="tabla-marco"><table id="tabla-comparacion"></table></div>
-    <p class="nota-costo"><strong>Opus solo</strong> es la propuesta del modelo sin la capa. <strong>Componente</strong> es Opus 5.5 con la capa de seguridad. <strong>Sonnet + capa</strong> y <strong>Haiku + capa</strong> usan el mismo componente con otro modelo. <strong>Respaldo</strong> es la regla con abstención que toma el control si falla la IA. Los casos propios se escribieron con redacciones nuevas para probar sinónimos, negaciones, inyecciones y datos personales.</p>
+    <p class="nota-costo"><strong>Opus solo</strong> es la propuesta del modelo sin la capa. <strong>Componente</strong> es Opus 5.5 con la capa de seguridad. <strong>Sonnet + capa</strong> y <strong>Haiku + capa</strong> usan el mismo componente con otro modelo. <strong>Qwen solo</strong> y <strong>Qwen local + capa</strong> usan Qwen3.5-4B en el propio computador, sin costo ni internet. <strong>Respaldo</strong> es la regla con abstención que toma el control si falla la IA. Los casos propios se escribieron con redacciones nuevas para probar sinónimos, negaciones, inyecciones y datos personales.</p>
   </section>
 
   <section class="seccion" id="opus" aria-labelledby="t-opus">
@@ -100,6 +100,7 @@
         <p>La primera versión usaba Sonnet 5.5, que con la capa ya acertaba 40 de 40 prioridades. En vez de suponer que un modelo mayor rinde más, se midió Opus 5.5 con esfuerzo <code>xhigh</code> en los mismos 81 textos, con el mismo prompt y la misma capa.</p>
         <p>Opus cumplió la regla por un punto: en EST-24 propuso Preferente, como la etiqueta, donde Sonnet pidió revisión. Sin la capa, Opus suma <span id="opus-solo">6</span> puntos y Sonnet sumaba 11 (<code>DECISIONS.md</code>, D22). Los conjuntos son pequeños y un caso mueve el resultado; el cambio se hizo porque lo indicaba la regla.</p>
         <p><strong>Fable 5.2 no se midió.</strong> Cuesta el doble que Opus 5.5 y no queda margen medible: con la capa, el único punto restante es una revisión humana ante un desmayo aislado. Un piloto con casos nuevos sería la prueba adecuada.</p>
+        <p><strong>Sin costo: Qwen3.5-4B en el propio computador.</strong> Con la misma capa no bajó ninguna urgencia, la regla fijada para recomendarlo sin conexión (D24). Acertó 69 de 81 especialidades: con este modelo, la gestora confirma la especialidad antes de asignar la hora.</p>
       </div>
       <div class="tabla-marco"><table id="tabla-opus"></table></div>
     </div>
@@ -146,8 +147,8 @@
     <dl class="garantias">
       <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Sin datos personales en la salida</dt><dd>Se verifica antes y después del modelo. Si un dato no se puede resolver, el caso va a revisión humana.</dd></div></div>
       <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Respaldo visible</dt><dd>La columna <code>fuente</code> dice <code>llm</code> o <code>respaldo</code> en cada fila, y la explicación del respaldo empieza con «Respaldo:».</dd></div></div>
-      <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Reproducible</dt><dd>Cada respuesta del modelo se guarda en un registro local: la misma entrada produce la misma salida. Hay <span id="n-registro">403</span> respuestas registradas.</dd></div></div>
-      <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Probado</dt><dd>137 pruebas automáticas cubren ocultamiento, alarmas, negaciones, capa, formato de salida y esta demo.</dd></div></div>
+      <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Reproducible</dt><dd>Cada respuesta del modelo se guarda en un registro local: la misma entrada produce la misma salida. Hay <span id="n-registro">564</span> respuestas registradas.</dd></div></div>
+      <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Probado</dt><dd>142 pruebas automáticas cubren ocultamiento, alarmas, negaciones, capa, formato de salida y esta demo.</dd></div></div>
       <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Clave fuera del código</dt><dd>La clave de API vive en un archivo local que no se publica. Esta demo no la usa.</dd></div></div>
       <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Costo medido</dt><dd>USD 0,0114 por derivación con Opus 5.5, calculado con los tokens reales del registro y los precios publicados.</dd></div></div>
     </dl>

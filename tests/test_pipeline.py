@@ -1,5 +1,7 @@
 """CA1–CA4 de punta a punta, sin red: el LLM se reemplaza por dobles de prueba."""
 import json
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pandas as pd
@@ -127,3 +129,46 @@ def test_set_de_estres_congelado():
     ruta = Path(__file__).resolve().parents[1] / "eval/estres.csv"
     assert hashlib.sha256(ruta.read_bytes()).hexdigest() == \
         "c1533aae3c564e2dc699ed68a508a21909a0ca39caf179fa6c51358bbab3057a"
+
+
+def test_modo_local_sin_clave_ni_proxy(monkeypatch, tmp_path):
+    """D24: mismo prompt y esquema a un servidor compatible con OpenAI en este equipo; caído, usa el respaldo."""
+    pedidos = []
+    respuesta = {"especialidad": "Dermatología", "urgencia": "Regular", "cita": "Control anual de acné",
+                 "explicacion": "Control sin señales de alarma.", "confianza": 0.9}
+
+    class Servidor(BaseHTTPRequestHandler):
+        def do_POST(self):
+            pedidos.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+            cuerpo = json.dumps({"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(respuesta)}}],
+                                 "usage": {"prompt_tokens": 600, "completion_tokens": 80}}).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(cuerpo)))
+            self.end_headers()
+            self.wfile.write(cuerpo)
+
+        def log_message(self, *args):
+            pass
+
+    monkeypatch.setattr(llm, "REGISTRO", tmp_path / "registro.jsonl")
+    monkeypatch.setenv("DERIVACIONES_SIN_RED", "1")
+    monkeypatch.setenv("HTTP_PROXY", "http://127.0.0.1:9")
+    caido = pipeline.procesar("X", "Control anual de acné.", modelo=llm.MODELO_LOCAL)
+    assert caido["fuente"] == "respaldo" and "servidor local" in caido["error"]
+
+    srv = HTTPServer(("127.0.0.1", 0), Servidor)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    monkeypatch.setenv("DERIVACIONES_LOCAL_URL", f"http://127.0.0.1:{srv.server_port}/v1")
+    try:
+        r = pipeline.procesar("X", "Control anual de acné.", modelo=llm.MODELO_LOCAL)
+    finally:
+        srv.shutdown()
+    assert r["fuente"] == "llm" and r["urgencia"] == "Regular" and r["tokens_in"] == 600
+    ruta, cuerpo = pedidos[0]
+    assert ruta == "/v1/chat/completions" and cuerpo["model"] == "qwen3.5-4b" and cuerpo["temperature"] == 0
+    assert cuerpo["messages"][0]["content"] == llm.SISTEMA
+    assert cuerpo["response_format"]["json_schema"]["schema"] == llm.ESQUEMA
+
+    monkeypatch.setenv("DERIVACIONES_LOCAL_URL", "http://ejemplo.invalid/v1")
+    with pytest.raises(llm.ErrorLLM, match="fuera de este equipo"):
+        llm._llamar_local("Control anual de acné.", llm.MODELO_LOCAL)
