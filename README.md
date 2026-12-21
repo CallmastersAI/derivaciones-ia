@@ -1,0 +1,148 @@
+# Derivaciones con IA · Problema 6
+
+**De las 8 derivaciones urgentes etiquetadas, la propuesta identificó 8 y la regla de palabras clave identificó 4.** Dos textos ilustran la diferencia. DER-057 dice «Sin dolor de pecho ni falta de aire» y corresponde a un control regular. DER-040 describe «dolor torácico opresivo en reposo desde hace 2 horas» y queda como Urgente con revisión médica indicada.
+
+El componente propone una especialidad, una prioridad y una explicación breve. La gestora revisa cada propuesta y una persona toma la decisión final. El ejercicio usa datos ficticios y una guía de ejemplo. Las reglas se desarrollaron con acceso a las 40 etiquetas disponibles, de modo que las cifras describen este paquete.
+
+[Video de 55 segundos](presentacion/Derivaciones_UC_CHRISTUS.mp4) · [Salida de 120 filas](resultados/salida.csv) · [Detalle y motivos](resultados/salida_detalle.csv) · [Evaluación por caso](resultados/metricas.md) · [Decisiones](DECISIONS.md) · [Propuesta de mejoras](#propuesta-de-mejoras)
+
+## Reproducción
+
+Desde la carpeta que contiene este README, con Python 3.11 o superior y un entorno virtual activo, ejecutar los siguientes comandos.
+
+```bash
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m src.cli
+python -m eval.evaluar
+```
+
+El ZIP incluye las respuestas necesarias para ejecutar estos pasos sin clave de API. Las pruebas de entrega comparan la reproducción con los CSV incluidos. Para reconstruir además las salidas secundarias y el análisis exploratorio, ejecutar lo siguiente.
+
+```bash
+python -m src.cli --sin-llm --salida resultados/salida_respaldo.csv
+python -m src.cli --entrada eval/estres.csv --salida resultados/salida_estres.csv
+python -m eval.eda
+```
+
+- **Modo local.** `DERIVACIONES_SIN_RED=1` desactiva las llamadas externas incluso cuando hay credenciales. Los textos ausentes del registro usan el respaldo. `--sin-llm` omite el modelo y el registro y, por defecto, escribe en `salida_respaldo.csv`.
+- **Consultas nuevas en línea.** Para esta opción se requiere el SDK de Anthropic (versión utilizada 2.23.0) y `ANTHROPIC_API_KEY` en el entorno o en un archivo local `.env`. Mantener las credenciales fuera de la entrega. El modelo predeterminado es `claude-opus-5-5` con esfuerzo `xhigh` ([D21](DECISIONS.md)). El parámetro `--modelo` permite seleccionar otro compatible con el mismo esquema. Sonnet y Haiku usan esfuerzo `low`.
+- **Otro CSV.** Indicar `--entrada archivo.csv --salida resultados/otra.csv`. Se requieren `derivacion_id` único, sin identificadores personales, y `texto`. Se aceptan columnas adicionales. Un archivo con solo cabeceras produce dos CSV vacíos con su esquema. Un texto vacío o bloqueado por privacidad genera una fila de revisión local sin copiar la entrada.
+
+## Qué ve la gestora
+
+El CSV de evaluación conserva las cinco columnas de [formato_salida.md](data/formato_salida.md). El detalle registra la fuente, la propuesta inicial, las señales, el motivo, la cita, los datos ocultados y las métricas de uso. La confianza corresponde a la propuesta inicial y carece de calibración estadística. La latencia de una respuesta guardada corresponde a la consulta original.
+
+| Campo | Significado | Resultado en las 40 etiquetadas |
+|---|---|---|
+| `urgencia = Revisión humana` | El sistema se abstiene de fijar prioridad. | 0 de 40 con el componente, 31 de 40 con el respaldo. |
+| `revision_medica = si` | Un revisor debe validar la prioridad o resolver la duda. Una urgencia conserva su prioridad mientras espera validación. | 22 de 40 con el componente, incluidas las 8 urgencias. El respaldo pide validación para las 40. |
+
+Con el componente, 10 de las 11 filas etiquetadas con señal de alarma tienen revisión indicada. La excepción es DER-058. La etiqueta informa una alarma y prioridad Regular, mientras que el texto describe reflujo ocasional «sin vómitos ni baja de peso». Se aplica la regla de negación. Conviene solicitar una segunda lectura de la etiqueta. Esta columna se utiliza solo para evaluar.
+
+## Cómo se construye la propuesta
+
+1. **Privacidad local.** [pii.py](src/pii.py) sustituye teléfonos, correos, RUT y nombres con indicios contextuales. También oculta RUT con dígito verificador inválido. Una segunda comprobación busca secuencias sospechosas antes de enviar y verifica los valores detectados en las respuestas. Ante riesgo, la fila queda en revisión local. Las descripciones clínicas habituales, como «Paciente: hombre de 54 años», no se tratan como nombres.
+2. **Señales y contexto.** [alarmas.py](src/alarmas.py) distingue cuadros completos, señales parciales y criterios de prioridad preferente. Considera negaciones y cambios de afirmación. Una enumeración negada termina en su último ítem. Ante la duda, la alarma se mantiene, porque negar de más esconde una urgencia y negar de menos solo agrega una revisión. [regla_simple.py](src/regla_simple.py) conserva la línea base literal para medir la mejora.
+3. **Clasificación.** [llm.py](src/llm.py) aplica la guía de ejemplo, exige JSON con listas cerradas y valida la confianza y la cita. Comprueba la respuesta antes de guardarla. El registro se indexa por modelo, versión de instrucciones y texto enmascarado. Los hilos de un mismo proceso coordinan las consultas repetidas. Una entrada dañada genera un aviso sin exponer el contenido.
+4. **Decisión y explicación.** [seguridad.py](src/seguridad.py) y [pipeline.py](src/pipeline.py) conservan una propuesta Urgente. Una alerta de riesgo con una propuesta inferior activa la abstención. Una señal preferente eleva una propuesta Regular. La confianza inferior a 0,60 activa revisión. Se garantiza espacio para una cita literal dentro de las 30 palabras cuando hay texto utilizable.
+5. **Fallo del proveedor.** La salida se marca con `Respaldo:` y la fuente `respaldo`. Si las palabras determinantes están negadas, se cita la negación y se pide revisión. El detalle conserva el motivo de la incidencia. Si falta una respuesta del modelo en una comparación, el evaluador identifica el respaldo y omite la columna exclusiva del modelo afectado.
+
+## Resultados
+
+La métrica prioritaria cuenta urgencias clasificadas como Urgente o Revisión humana. El requisito estricto es cero Urgentes en la fila Regular. Para cuantificar el costo de los demás errores, la matriz asigna 10 puntos a Urgente → Regular, 5 a Urgente → Preferente, 3 a Preferente → Regular y 2 a Regular → Urgente. Cada otra confusión o abstención cuesta 1. Un acierto cuesta 0. Son pesos de diseño. El costo de validar una prioridad ya asignada se refleja por separado en la carga de revisión.
+
+### Paquete oficial · 40 etiquetas, 8 urgentes
+
+| Medida | Regla simple | Opus solo | **Componente** | Sonnet con reglas | Haiku con reglas | Respaldo |
+|---|---:|---:|---:|---:|---:|---:|
+| Urgentes protegidas | 4/8 | 8/8 | **8/8** | 8/8 | 8/8 | 8/8 |
+| Urgentes como Regular | 4 | 0 | **0** | 0 | 0 | 0 |
+| Abstenciones | 0 | 0 | **0** | 0 | 0 | 31 |
+| Prioridades correctas entre las asignadas | 21/40 | 39/40 | **40/40** | 40/40 | 40/40 | 8/9 |
+| Especialidad correcta | 37/40 | 39/40 | **39/40** | 39/40 | 39/40 | 37/40 |
+| F1 macro de especialidad | 0,91 | 0,97 | **0,97** | 0,97 | 0,97 | 0,91 |
+| Costo en puntos | 70 | 3 | **0** | 0 | 0 | 32 |
+
+El componente usa Claude Opus 5.5 con las reglas. Sin ellas, Opus dejó como Regular solo DER-046, un «soplo cardíaco nuevo» que la regla de síntoma nuevo elevó a Preferente. Sonnet sin reglas había dejado tres Preferentes como Regular: DER-038, DER-046 y DER-100. Dos de esas correcciones usan vocabulario incorporado tras ver el paquete. Con el respaldo hubo 4 Urgentes, 5 Preferentes y 31 abstenciones. De las 8 urgencias, 4 conservaron prioridad Urgente y 4 pasaron a revisión. En las 120 filas completas, el respaldo produjo 12 Urgentes, 15 Preferentes y 93 abstenciones.
+
+### Estrés propio · 41 textos, 15 urgentes
+
+| Medida | Regla simple | Opus solo | **Componente** | Sonnet con reglas | Haiku con reglas | Respaldo |
+|---|---:|---:|---:|---:|---:|---:|
+| Urgentes protegidas | 2/15 | 15/15 | **15/15** | 15/15 | 15/15 | 15/15 |
+| Urgentes como Regular | 13 | 0 | **0** | 0 | 0 | 0 |
+| Abstenciones | 0 | 0 | **1** | 2 | 2 | 36 |
+| Prioridades correctas entre las asignadas | 16/41 | 40/41 | **40/40** | 39/39 | 39/39 | 3/5 |
+| Especialidad correcta | 33/41 | 41/41 | **41/41** | 41/41 | 38/41 | 33/41 |
+| Costo en puntos | 160 | 3 | **1** | 2 | 2 | 38 |
+
+El [análisis exploratorio](resultados/eda.md) mostró que 63 de las 80 derivaciones sin etiqueta repiten una frase clínica de las etiquetadas. Por eso se prepararon 41 textos ficticios adicionales con sinónimos, negaciones, abreviaturas, ambigüedades e instrucciones engañosas. El desglose por tipo y las matrices de confusión están en [metricas.md](resultados/metricas.md).
+
+**Medición congelada.** La primera ejecución sobre este conjunto, con Sonnet, dio 15/15 urgencias protegidas, 0 Urgente → Regular, 3 abstenciones y costo 3. La columna de Sonnet repite el cálculo después de corregir la negación de EST-10, con el mismo CSV y el mismo registro. Opus se midió una sola vez, con el CSV congelado y la capa ya corregida. Ninguna de las dos columnas es una medición fuera de muestra. El conjunto propio ya influyó en el desarrollo y comparte la familia de IA utilizada para redactarlo y clasificarlo.
+
+**Prueba adversaria.** Cuando un modelo simulado propone siempre Regular con confianza 0,95, el detector protege 8/8 urgencias oficiales y 7/15 propias. Las otras ocho quedan como Regular en esa simulación. Este riesgo difiere de una caída del servicio, que activa el respaldo. Los resultados dependen del vocabulario y del comportamiento del modelo. Una sola urgencia mueve la proporción oficial en 12,5 puntos porcentuales.
+
+## Por qué Opus 5.5
+
+La primera versión usaba Sonnet 5.5, que con las reglas ya acertaba 40 de 40 prioridades. Para no suponer que un modelo mayor rinde más, se midió Opus 5.5 con esfuerzo `xhigh` en los 81 textos de evaluación. Usó el mismo prompt, el mismo esquema y la misma capa. La regla se fijó antes de ejecutarlo ([D21](DECISIONS.md)): Opus reemplaza a Sonnet solo si baja el costo total de ambos conjuntos sin ningún Urgente → Regular. Un empate favorece a Sonnet.
+
+| 81 textos: 40 oficiales y 41 propios | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+|---|---:|---:|---:|
+| Costo en puntos con reglas | **1** | 2 | 2 |
+| Costo en puntos del modelo sin reglas | 6 | 11 | 5 |
+| Especialidad correcta | **80/81** | 80/81 | 77/81 |
+| USD por derivación | 0,0114 | 0,0043 | 0,0003 |
+| Latencia p50 y p95, en segundos | 2,9 y 5,6 | 1,8 y 2,4 | 1,4 y 3,1 |
+
+Opus cumplió la regla por un punto. En EST-24 propuso Preferente, como la etiqueta, mientras Sonnet pidió revisión. Sin reglas, la diferencia es mayor en el paquete oficial: 3 puntos contra 9. Ese es el conjunto donde las reglas se ajustaron mirando los errores de Sonnet. Haiku sin reglas tiene menos puntos de prioridad, pero erró tres especialidades. Opus no es infalible. En EST-23 propuso Regular para un desmayo y la capa lo envió a revisión. Los conjuntos son pequeños y un caso mueve el resultado. El cambio se hizo porque lo indicaba la regla fijada antes. Opus cuesta unos 11 pesos por derivación y Sonnet unos 4. La mediana de latencia sube un segundo.
+
+**Fable 5.2 no se midió.** Su precio duplica el de Opus 5.5: USD 8 y 40 por millón de tokens de entrada y salida. Además, no queda margen para medir. Con reglas, el único punto restante es una revisión humana ante un desmayo aislado. Con 81 textos no se puede distinguir entre dos modelos que ya están en el techo. Un piloto con casos nuevos sería la prueba adecuada.
+
+## Tres errores explicados
+
+| Caso | Diferencia observada | Explicación y cambio propuesto |
+|---|---|---|
+| DER-106 | Otra en vez de Cardiología. | El texto solicita un certificado de aptitud física y omite la especialidad. DER-064, sin etiqueta, trae la misma frase y Opus propuso Cardiología. El mismo pedido recibió dos respuestas. Validaría la convención con el equipo y la fijaría en una tabla de asignación, que además daría consistencia. |
+| EST-23 | Opus propuso Regular. La salida fue Revisión humana en vez de Preferente. | El texto menciona un desmayo aislado al levantarse, sin palpitaciones. El detector marcó «desmayo» como posible alarma y la capa pidió revisión. Sin la capa, habría sido un Preferente → Regular. Conservaría esa protección y mediría su utilidad con más casos ambiguos. |
+| DER-046 | Opus propuso Regular para un Preferente. | El texto describe un «soplo cardíaco nuevo» sin síntomas. La regla de síntoma nuevo lo elevó a Preferente. Las reglas preferentes se escribieron con el paquete a la vista, así que este acierto describe el paquete y no demuestra generalización. Probaría el criterio con hallazgos nuevos sin síntomas. |
+
+**Corrección comprobada en EST-10.** En la primera versión, la coma en «Niega dolor torácico, palpitaciones o desmayos» terminaba la negación. Se añadió soporte para enumeraciones y pruebas con síntomas afirmados después de una negación. El componente ahora propone Regular. En el respaldo, la contradicción de la regla literal queda visible y pasa a revisión.
+
+**Regresión detectada en la auditoría.** Esa extensión podía esconder una urgencia escrita después de la lista. En «Niega fiebre, tos o disnea, dolor torácico opresivo en reposo», el detector dejaba de ver el dolor torácico. Ahora la negación solo cubre ítems cortos y termina en el último. Las frases de prueba son nuevas y ninguna métrica cambió. En DER-042, DER-088 y DER-104 volvió la señal «limita la vida diaria», que «no responde… y afecta el trabajo» negaba por error.
+
+## Costo, privacidad y uso de IA
+
+El registro contiene 403 respuestas válidas: 161 de Opus, 161 de Sonnet y 81 de Haiku, este último sobre un subconjunto de los mismos textos. Con los precios de entrada y salida declarados en [evaluar.py](eval/evaluar.py), el costo estimado por derivación es **USD 0,0114 con Opus**, USD 0,0043 con Sonnet y USD 0,0003 con Haiku. A 950 CLP/USD equivalen a unos 10,9, 4,1 y 0,3 pesos por caso. La suma registrada se estima en USD 2,56. La reproducción local y el respaldo evitan cobros por consultas. El registro cuenta respuestas válidas y excluye intentos fallidos.
+
+El registro conserva texto ficticio enmascarado. Los patrones tienen límites con nombres libres, formatos desconocidos y negaciones complejas. Para un piloto con datos reales se requiere validación institucional de privacidad, retención y acceso. El ejercicio se limita a la guía ficticia y la revisión humana.
+
+Claude Code asistió en la exploración, el desarrollo inicial, las pruebas y los borradores. Opus 5.5 clasifica las derivaciones. Sonnet 5.5, el modelo de la primera versión, y Haiku 5.5 sirven como comparación. Codex ayudó a auditar, corregir y volver a probar la privacidad, las citas, las negaciones, la concurrencia, el respaldo y la evaluación. Una segunda revisión de esos cambios con Claude Code corrigió dos excesos: una negación que escondía urgencias y un filtro que bloqueaba descripciones clínicas. También volvió lineal el patrón de correo. La comprobación incluyó **133 pruebas**, valores ficticios identificados a mano, comparación de los CSV reproducidos, simulación de fallos y validación de cobertura. La revisión utilizó las respuestas guardadas. El video se preparó con guion y gráficos asistidos por Codex, voz sintética chilena y música original. El [logotipo de UC CHRISTUS](https://www.ucchristus.cl/informacion/uso-de-marca) identifica al convocante del desafío. Las nuevas pruebas de regresión están en [test_regresiones.py](tests/test_regresiones.py) y [test_entrega.py](tests/test_entrega.py).
+
+## Propuesta de mejoras
+
+**Piloto en paralelo.** La gestora seguiría el flujo habitual y registraría su decisión antes de ver la propuesta. Un revisor resolvería los desacuerdos. Así se podría medir el riesgo de subpriorización, cuánto trabajo adicional generan las alertas y si la herramienta reduce el tiempo hasta la primera revisión.
+
+**Integración propuesta.** El primer paso sería acordar con UC CHRISTUS el mecanismo de intercambio y el catálogo de especialidades. Una bandeja de prueba puede consumir hoy el CSV de detalle mediante el siguiente ejemplo local. Se conserva el contrato de cinco columnas para la evaluación.
+
+```python
+import csv
+
+with open("resultados/salida_detalle.csv", encoding="utf-8", newline="") as archivo:
+    pendientes = [
+        {campo: fila[campo] for campo in
+         ("derivacion_id", "especialidad", "urgencia", "motivo", "cita")}
+        for fila in csv.DictReader(archivo)
+        if fila["revision_medica"] == "si"
+    ]
+print(len(pendientes))  # 66 propuestas para validar entre las 120 derivaciones
+```
+
+En una integración futura, el identificador y la versión de la propuesta evitarían duplicar tareas al reintentar. La bandeja conservaría la decisión humana, su motivo, la hora de llegada y la de revisión. El equipo podría retirar el piloto conservando su circuito habitual.
+
+| Pregunta para el piloto | Indicador | Acción |
+|---|---|---|
+| ¿Qué urgencias podrían esperar de más? | Número y proporción de urgentes confirmadas que se propusieron como Regular o Preferente. | Revisar cada discrepancia antes de ampliar el piloto. |
+| ¿Qué carga añade el sistema? | Revisiones médicas y abstenciones por 100 derivaciones, separadas por especialidad y fuente. | Estimar capacidad y ajustar el umbral en un conjunto nuevo. |
+| ¿Mejora el tiempo de atención? | Mediana y percentil 95 del tiempo hasta revisión, por prioridad. | Medir primero el flujo actual y después un piloto asistido autorizado. |
+| ¿Dónde se equivoca? | Correcciones de especialidad y urgencia, con motivos estructurados. | Priorizar sinónimos, convenciones locales y ejemplos ambiguos para una evaluación independiente. |

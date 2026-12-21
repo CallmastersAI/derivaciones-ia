@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derivaciones con IA · Demo del desafío técnico</title>
+<meta name="description" content="Demo de un componente que propone especialidad y prioridad para derivaciones médicas ficticias. Una persona decide.">
+<meta name="robots" content="noindex">
+<link rel="preload" href="fuentes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311223f'/%3E%3Cpath d='M9 17l5 5 9-12' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ok" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.4 10.3l2.4 2.4 4.8-5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-no" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.2 7.2l5.6 5.6M12.8 7.2l-5.6 5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-revision" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2.2"/><circle cx="10" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.3 14.4c.8-1.7 2.1-2.5 3.7-2.5s2.9.8 3.7 2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M4.8 20c1.1-3.6 3.9-5.6 7.2-5.6s6.1 2 7.2 5.6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 20 20"><path d="M10 2.2l6.2 2.4v4.8c0 4-2.6 6.9-6.2 8.4-3.6-1.5-6.2-4.4-6.2-8.4V4.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.2 10.1l2 2 3.8-4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+
+<aside class="lateral">
+  <div class="marca">
+    <img src="logo-uc-christus.png" width="150" height="42" alt="UC CHRISTUS">
+    <p>Desafío técnico<br>Propuesta de postulación</p>
+  </div>
+  <nav class="indice" aria-label="Índice">
+    <ol>
+      <li><a href="#veredicto">Veredicto</a></li>
+      <li><a href="#prueba">Pruébalo</a></li>
+      <li><a href="#comparacion">Comparación</a></li>
+      <li><a href="#opus">Por qué Opus</a></li>
+      <li><a href="#errores">Tres errores</a></li>
+      <li><a href="#explorador">Explorador</a></li>
+      <li><a href="#arquitectura">Arquitectura</a></li>
+    </ol>
+  </nav>
+  <div class="persona">
+    <svg aria-hidden="true"><use href="#i-persona"/></svg>
+    <strong>El componente propone. <span>Decide una persona.</span></strong>
+  </div>
+  <p class="aviso">No es un sitio oficial de UC CHRISTUS. Todos los datos son ficticios.</p>
+</aside>
+
+<main id="contenido">
+  <section class="seccion veredicto" id="veredicto" aria-labelledby="t-veredicto">
+    <div class="encabezado">
+      <span>Problema 6 · Derivaciones: clasificar y priorizar con IA</span>
+      <span class="sello">Datos ficticios · Demo sin clave de API</span>
+    </div>
+    <div class="portada">
+      <div>
+        <h1 id="t-veredicto">Propone especialidad y prioridad <span>sin dejar una urgencia como Regular.</span></h1>
+        <p class="bajada">Claude Opus 5.5 lee cada derivación y una capa de reglas protege las alarmas de la guía. Se midió en las 40 derivaciones etiquetadas del paquete y en 41 casos propios.</p>
+        <ul class="acta">
+          <li><span class="cifra ok">8/8</span><span class="que">urgencias del paquete quedan como Urgente o en revisión humana</span><span class="contra">La regla simple de palabras clave protege 4/8 · <code>resultados/metricas.md</code></span></li>
+          <li><span class="cifra ok">0</span><span class="que">urgencias enviadas a Regular en 81 textos etiquetados</span><span class="contra">La regla simple deja 17 como Regular: 4 del paquete y 13 de los casos propios</span></li>
+          <li><span class="cifra">40/40</span><span class="que">prioridades correctas en el paquete, sin abstenciones</span><span class="contra">Regla simple: 21/40. Opus sin la capa: 39/40</span></li>
+          <li><span class="cifra">$10,9</span><span class="que">pesos chilenos por derivación con Opus 5.5 (USD 0,0114)</span><span class="contra">Mediana de 2,9 s · tokens reales de <code>resultados/llm_registro.jsonl</code>, a 950 CLP/USD</span></li>
+        </ul>
+      </div>
+
+      <div class="prueba" id="prueba" aria-labelledby="t-prueba">
+        <h2 id="t-prueba">Pruébalo en tu navegador</h2>
+        <p>Corre el código Python del repositorio con Pyodide: oculta datos personales, busca alarmas, aplica el respaldo y la capa de seguridad. No usa clave de API y el texto no sale de tu equipo.</p>
+        <div class="ejemplos" role="group" aria-label="Casos de ejemplo"></div>
+        <label class="titulo-campo" for="texto-prueba">Texto de la derivación</label>
+        <textarea id="texto-prueba" maxlength="4000" spellcheck="false" placeholder="Escribe una derivación ficticia o elige un caso de ejemplo."></textarea>
+        <div class="acciones">
+          <button class="primario" id="clasificar" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Clasificar en este navegador</button>
+          <span class="estado" id="estado-python" role="status">Python se carga al primer uso, unos 7 MB.</span>
+        </div>
+        <ol class="traza" id="traza" aria-live="polite"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" id="comparacion" aria-labelledby="t-comparacion">
+    <h2 id="t-comparacion">Seis sistemas, la misma matriz de costo</h2>
+    <p class="bajada">La matriz castiga más el error peligroso: Urgente → Regular cuesta 10 puntos, Urgente → Preferente 5, Preferente → Regular 3, Regular → Urgente 2 y cualquier otro error o abstención 1.</p>
+    <div class="conmutador" role="group" aria-label="Conjunto de evaluación">
+      <button type="button" data-tabla="paquete" aria-pressed="true">Paquete · 40 etiquetadas</button>
+      <button type="button" data-tabla="estres" aria-pressed="false">Casos propios · 41</button>
+    </div>
+    <div class="tabla-marco"><table id="tabla-comparacion"></table></div>
+    <p class="nota-costo"><strong>Opus solo</strong> es la propuesta del modelo sin la capa. <strong>Componente</strong> es Opus 5.5 con la capa de seguridad. <strong>Sonnet + capa</strong> y <strong>Haiku + capa</strong> usan el mismo componente con otro modelo. <strong>Respaldo</strong> es la regla con abstención que toma el control si falla la IA. Los casos propios se escribieron con redacciones nuevas para probar sinónimos, negaciones, inyecciones y datos personales.</p>
+  </section>
+
+  <section class="seccion" id="opus" aria-labelledby="t-opus">
+    <h2 id="t-opus">Por qué Opus 5.5 y no Sonnet ni Fable</h2>
+    <div class="razon">
+      <div class="texto">
+        <div class="regla"><strong>Regla fijada antes de medir</strong>Opus reemplaza a Sonnet solo si baja el costo total de ambos conjuntos sin ningún Urgente → Regular. Un empate favorece a Sonnet, que es más barato y más rápido.</div>
+        <p>La primera versión usaba Sonnet 5.5, que con la capa ya acertaba 40 de 40 prioridades. En vez de suponer que un modelo mayor rinde más, se midió Opus 5.5 con esfuerzo <code>xhigh</code> en los mismos 81 textos, con el mismo prompt y la misma capa.</p>
+        <p>Opus cumplió la regla por un punto: en EST-24 propuso Preferente, como la etiqueta, donde Sonnet pidió revisión. Sin la capa, Opus suma <span id="opus-solo">6</span> puntos y Sonnet sumaba 11 (<code>DECISIONS.md</code>, D22). Los conjuntos son pequeños y un caso mueve el resultado; el cambio se hizo porque lo indicaba la regla.</p>
+        <p><strong>Fable 5.2 no se midió.</strong> Cuesta el doble que Opus 5.5 y no queda margen medible: con la capa, el único punto restante es una revisión humana ante un desmayo aislado. Un piloto con casos nuevos sería la prueba adecuada.</p>
+      </div>
+      <div class="tabla-marco"><table id="tabla-opus"></table></div>
+    </div>
+  </section>
+
+  <section class="seccion" id="errores" aria-labelledby="t-errores">
+    <h2 id="t-errores">Tres errores, explicados</h2>
+    <p class="bajada">Dónde se equivoca el componente o su modelo, por qué, y qué cambiaría. Los tres casos salen de las mismas salidas que alimentan las métricas.</p>
+    <ol class="errores" id="lista-errores"></ol>
+  </section>
+
+  <section class="seccion" id="explorador" aria-labelledby="t-explorador">
+    <h2 id="t-explorador">Explorador de propuestas</h2>
+    <p class="bajada">Las 120 derivaciones del paquete con la salida real del componente, y los 41 casos propios. El texto aparece como lo vio el modelo, con los datos personales ya reemplazados. La cita que respalda la propuesta va marcada.</p>
+    <div class="filtros">
+      <div class="conmutador" role="group" aria-label="Conjunto">
+        <button type="button" data-conjunto="paquete" aria-pressed="true">Paquete · 120</button>
+        <button type="button" data-conjunto="estres" aria-pressed="false">Casos propios · 41</button>
+      </div>
+      <label class="campo-filtro">Buscar en el texto<input type="search" id="f-texto" placeholder="Ej.: pecho, DER-046"></label>
+      <label class="campo-filtro">Prioridad final<select id="f-urgencia"><option value="">Todas</option><option>Urgente</option><option>Preferente</option><option>Regular</option><option>Revisión humana</option></select></label>
+      <label class="campo-filtro">Especialidad<select id="f-especialidad"><option value="">Todas</option><option>Cardiología</option><option>Traumatología</option><option>Dermatología</option><option>Gastroenterología</option><option>Salud mental</option><option>Otra</option></select></label>
+      <label class="marcar"><input type="checkbox" id="f-etiquetadas">Solo etiquetadas</label>
+      <label class="marcar"><input type="checkbox" id="f-revision">Solo con revisión médica</label>
+    </div>
+    <p class="conteo" id="conteo" role="status"></p>
+    <div class="explorador">
+      <ul class="lista" id="lista" aria-label="Derivaciones"></ul>
+      <article class="detalle" id="detalle" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <section class="seccion" id="arquitectura" aria-labelledby="t-arquitectura">
+    <h2 id="t-arquitectura">Cómo llega una derivación a una propuesta</h2>
+    <p class="bajada">Seis pasos en <code>src/</code>. Los pasos 1, 2, 4, 5 y 6 son Python puro y son los mismos que corren en el cuadro «Pruébalo».</p>
+    <ol class="flujo">
+      <li><h3>Ocultar datos</h3><p>Reemplaza RUT, teléfonos, correos y nombres por marcadores antes de cualquier otro paso.</p><code>src/pii.py</code></li>
+      <li><h3>Detectar alarmas</h3><p>Busca los signos de la guía de urgencia y respeta las negaciones.</p><code>src/alarmas.py</code></li>
+      <li class="modelo"><h3>Claude Opus 5.5</h3><p>Devuelve especialidad, prioridad, cita y confianza en JSON con esquema.</p><code>src/llm.py</code></li>
+      <li><h3>Respaldo</h3><p>Si la IA falla, decide una regla de palabras clave y la fila queda marcada.</p><code>src/regla_simple.py</code></li>
+      <li><h3>Capa de seguridad</h3><p>Una alarma nunca baja de Urgente y la duda va a revisión humana.</p><code>src/seguridad.py</code></li>
+      <li><h3>Verificar y entregar</h3><p>Comprueba que ningún dato oculto vuelva en la salida y arma la explicación con la cita.</p><code>src/pipeline.py</code></li>
+    </ol>
+    <dl class="garantias">
+      <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Sin datos personales en la salida</dt><dd>Se verifica antes y después del modelo. Si un dato no se puede resolver, el caso va a revisión humana.</dd></div></div>
+      <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Respaldo visible</dt><dd>La columna <code>fuente</code> dice <code>llm</code> o <code>respaldo</code> en cada fila, y la explicación del respaldo empieza con «Respaldo:».</dd></div></div>
+      <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Reproducible</dt><dd>Cada respuesta del modelo se guarda en un registro local: la misma entrada produce la misma salida. Hay <span id="n-registro">403</span> respuestas registradas.</dd></div></div>
+      <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Probado</dt><dd>137 pruebas automáticas cubren ocultamiento, alarmas, negaciones, capa, formato de salida y esta demo.</dd></div></div>
+      <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Clave fuera del código</dt><dd>La clave de API vive en un archivo local que no se publica. Esta demo no la usa.</dd></div></div>
+      <div><svg aria-hidden="true"><use href="#i-escudo"/></svg><div><dt>Costo medido</dt><dd>USD 0,0114 por derivación con Opus 5.5, calculado con los tokens reales del registro y los precios publicados.</dd></div></div>
+    </dl>
+  </section>
+</main>
+
+<footer class="cierre">
+  <h2>El componente propone. <span>Decide una persona.</span></h2>
+  <p>Cada salida es una propuesta con su cita y su confianza. Las alarmas, las dudas y las salidas del respaldo llegan marcadas para revisión médica: en el paquete, <span id="n-revision">66</span> de 120 propuestas piden esa revisión.</p>
+  <div class="pie">
+    <span>Propuesta de postulación al desafío técnico «Derivaciones: clasificar y priorizar con IA». No es un sitio oficial de UC CHRISTUS: el logotipo solo identifica al convocante del desafío.</span>
+    <span>Todos los datos son ficticios. Las cifras se generan desde <code>resultados/</code> con <code>python -m demo.construir</code>, y el Python de esta página es una copia verificada de <code>src/</code>.</span>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>
