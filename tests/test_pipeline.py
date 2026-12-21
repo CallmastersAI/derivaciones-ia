@@ -112,6 +112,15 @@ def test_texto_vacio_va_a_revision():
     assert r["urgencia"] == "Revisión humana" and r["motivo"] == "texto vacío"
 
 
+@pytest.mark.parametrize("texto, motivo", [("+56 9 1234 5678", "sin datos utilizables"),
+                                           ("xyz", "confianza baja"),
+                                           ("Derivación desde atención primaria.", "confianza baja")])
+def test_texto_sin_contenido_clinico_va_a_revision(texto, motivo):
+    r = pipeline.procesar("X", texto, usar_llm=False)
+    assert r["urgencia"] == "Revisión humana" and r["revision_medica"] == "si"
+    assert r["motivo"].startswith(motivo) and "1234" not in r["explicacion"]
+
+
 def test_set_de_estres_congelado():
     """D13: el set de estrés no se toca después de ver resultados."""
     import hashlib

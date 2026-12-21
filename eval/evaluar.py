@@ -102,7 +102,27 @@ PRECIOS = {"claude-opus-5-5": (4.0, 20.0), SONNET: (2.0, 10.0), HAIKU: (0.10, 0.
 CLP_POR_USD = 950
 
 
-def evaluar(titulo: str, textos: pd.Series, gold: pd.DataFrame) -> list[str]:
+def por_grupo(gold: pd.DataFrame, salidas: dict, columna: str, sistemas: list[str]) -> str:
+    """Errores por tipo de derivación: aciertos y bajadas peligrosas de cada sistema dentro de cada grupo."""
+    cols = {}
+    for nombre in sistemas:
+        d = gold.merge(salidas[nombre], on="derivacion_id", suffixes=("", "_p"), validate="one_to_one")
+        g = d.assign(urgente=d.urgencia == "Urgente", exacta=d.urgencia == d.urgencia_p,
+                     revision=d.urgencia_p == REV, especialidad_ok=d.especialidad == d.especialidad_p,
+                     bajada=(d.urgencia == "Urgente") & d.urgencia_p.isin(["Regular", "Preferente"])).groupby(columna)
+        n = g.size().astype(str)
+        cols["casos"] = g.size()
+        if columna != "urgencia":
+            cols["urgentes"] = g.urgente.sum()
+        cols[f"{nombre} · prioridad exacta"] = g.exacta.sum().astype(str) + "/" + n
+        if g.revision.sum().any():
+            cols[f"{nombre} · a revisión"] = g.revision.sum()
+        cols[f"{nombre} · Urgente bajada"] = g.bajada.sum()
+        cols[f"{nombre} · especialidad"] = g.especialidad_ok.sum().astype(str) + "/" + n
+    return pd.DataFrame(cols).to_markdown()
+
+
+def evaluar(titulo: str, textos: pd.Series, gold: pd.DataFrame) -> tuple[list[str], dict]:
     componente = sistema_componente(textos)
     comparacion = sistema_componente(textos, HAIKU)
     sonnet = sistema_componente(textos, SONNET)
@@ -142,14 +162,7 @@ def evaluar(titulo: str, textos: pd.Series, gold: pd.DataFrame) -> list[str]:
         if faltan:
             out.append(f"- Señales etiquetadas sin revisión indicada · {faltan}")
     if "tipo" in d:
-        d["urgencia_ok"] = d.urgencia == d.urgencia_p
-        d["insegura"] = (d.urgencia == "Urgente") & d.urgencia_p.isin(["Regular", "Preferente"])
-        d["revision"] = d.urgencia_p == REV
-        d["especialidad_ok"] = d.especialidad == d.especialidad_p
-        por_tipo = d.groupby("tipo").agg(n=("derivacion_id", "size"), urgencia_ok=("urgencia_ok", "sum"),
-                                         a_revision=("revision", "sum"), urgente_bajada=("insegura", "sum"),
-                                         especialidad_ok=("especialidad_ok", "sum"))
-        out += [f"\n## Resultado por tipo de caso · {COMPONENTE}\n", por_tipo.to_markdown()]
+        out += ["\n## Errores por tipo de caso\n", por_grupo(gold, salidas, "tipo", ["Regla simple", COMPONENTE])]
     out += [f"\n## Matriz de confusión de urgencia · {COMPONENTE}\n(filas = real, columnas = predicho)\n",
             pd.crosstab(d.urgencia, d.urgencia_p).to_markdown()]
     for nombre, pred in salidas.items():
@@ -158,7 +171,7 @@ def evaluar(titulo: str, textos: pd.Series, gold: pd.DataFrame) -> list[str]:
         out += [f"\n### Errores · {nombre} ({len(e)})\n",
                 e[["derivacion_id", "especialidad", "especialidad_p", "urgencia", "urgencia_p", "explicacion"]]
                 .to_markdown(index=False) if len(e) else "Sin errores."]
-    return out
+    return out, salidas
 
 
 def costo_y_latencia() -> list[str]:
@@ -195,9 +208,17 @@ def main():
     textos_est = est.set_index("derivacion_id").texto
 
     out = ["# Métricas (generado por `python -m eval.evaluar`)"]
-    out += evaluar("Paquete: 40 derivaciones etiquetadas", textos, gold)
-    out += evaluar("Estrés · 41 casos propios (conjunto fijo, D13)", textos_est,
-                   est[["derivacion_id", "especialidad", "urgencia", "tipo"]])
+    texto, salidas = evaluar("Paquete: 40 derivaciones etiquetadas", textos, gold)
+    texto_est, salidas_est = evaluar("Estrés · 41 casos propios (conjunto fijo, D13)", textos_est,
+                                     est[["derivacion_id", "especialidad", "urgencia", "tipo"]])
+    out += texto + texto_est
+    cols = ["derivacion_id", "especialidad", "urgencia"]
+    gold_81 = pd.concat([gold[cols], est[cols]], ignore_index=True)
+    sistemas = ["Regla simple", COMPONENTE, "Respaldo"]
+    salidas_81 = {n: pd.concat([salidas[n], salidas_est[n]], ignore_index=True) for n in sistemas}
+    out.append("\n# Errores por tipo de derivación · 81 textos (paquete y estrés)\n")
+    for columna in ("especialidad", "urgencia"):
+        out += [f"\n## Por {columna} real\n", por_grupo(gold_81, salidas_81, columna, sistemas)]
     out += costo_y_latencia()
     (RAIZ / "resultados").mkdir(exist_ok=True)
     (RAIZ / "resultados/metricas.md").write_text("\n".join(out), encoding="utf-8")

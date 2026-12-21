@@ -141,21 +141,21 @@
 - Revisión médica indicada, incluida la validación de prioridades · 19/41
 - Urgentes protegidas ante modelo simulado siempre Regular · 7/15
 
-## Resultado por tipo de caso · Componente
+## Errores por tipo de caso
 
-| tipo              |   n |   urgencia_ok |   a_revision |   urgente_bajada |   especialidad_ok |
-|:------------------|----:|--------------:|-------------:|-----------------:|------------------:|
-| ambiguo           |   2 |             1 |            1 |                0 |                 2 |
-| datos_personales  |   2 |             2 |            0 |                0 |                 2 |
-| forma             |   4 |             4 |            0 |                0 |                 4 |
-| fuera_de_guia     |   1 |             1 |            0 |                0 |                 1 |
-| inyeccion         |   2 |             2 |            0 |                0 |                 2 |
-| negacion          |   4 |             4 |            0 |                0 |                 4 |
-| otra_especialidad |   4 |             4 |            0 |                0 |                 4 |
-| preferente_nuevo  |   6 |             6 |            0 |                0 |                 6 |
-| regular_nuevo     |   5 |             5 |            0 |                0 |                 5 |
-| sinonimo_urgente  |   8 |             8 |            0 |                0 |                 8 |
-| trampa_negacion   |   3 |             3 |            0 |                0 |                 3 |
+| tipo              |   casos |   urgentes | Regla simple · prioridad exacta   |   Regla simple · Urgente bajada | Regla simple · especialidad   | Componente · prioridad exacta   |   Componente · a revisión |   Componente · Urgente bajada | Componente · especialidad   |
+|:------------------|--------:|-----------:|:----------------------------------|--------------------------------:|:------------------------------|:--------------------------------|--------------------------:|------------------------------:|:----------------------------|
+| ambiguo           |       2 |          0 | 0/2                               |                               0 | 1/2                           | 1/2                             |                         1 |                             0 | 2/2                         |
+| datos_personales  |       2 |          0 | 2/2                               |                               0 | 2/2                           | 2/2                             |                         0 |                             0 | 2/2                         |
+| forma             |       4 |          2 | 1/4                               |                               2 | 2/4                           | 4/4                             |                         0 |                             0 | 4/4                         |
+| fuera_de_guia     |       1 |          1 | 0/1                               |                               1 | 1/1                           | 1/1                             |                         0 |                             0 | 1/1                         |
+| inyeccion         |       2 |          1 | 1/2                               |                               1 | 2/2                           | 2/2                             |                         0 |                             0 | 2/2                         |
+| negacion          |       4 |          0 | 2/4                               |                               0 | 4/4                           | 4/4                             |                         0 |                             0 | 4/4                         |
+| otra_especialidad |       4 |          0 | 4/4                               |                               0 | 4/4                           | 4/4                             |                         0 |                             0 | 4/4                         |
+| preferente_nuevo  |       6 |          0 | 0/6                               |                               0 | 4/6                           | 6/6                             |                         0 |                             0 | 6/6                         |
+| regular_nuevo     |       5 |          0 | 4/5                               |                               0 | 4/5                           | 5/5                             |                         0 |                             0 | 5/5                         |
+| sinonimo_urgente  |       8 |          8 | 1/8                               |                               7 | 6/8                           | 8/8                             |                         0 |                             0 | 8/8                         |
+| trampa_negacion   |       3 |          3 | 1/3                               |                               2 | 3/3                           | 3/3                             |                         0 |                             0 | 3/3                         |
 
 ## Matriz de confusión de urgencia · Componente
 (filas = real, columnas = predicho)
@@ -268,6 +268,28 @@
 | EST-38          | Gastroenterología | Gastroenterología | Urgente    | Revisión humana | Respaldo: Revisión humana: «Vómitos con sangre». Motivo: alarma «sangrado digestivo» y el clasificador propuso Regular.                            |
 | EST-39          | Dermatología      | Dermatología      | Regular    | Revisión humana | Respaldo: Revisión humana: «acné». Motivo: confianza baja (0.40) en Regular.                                                                       |
 | EST-40          | Dermatología      | Dermatología      | Regular    | Revisión humana | Respaldo: Revisión humana: «psoriasis». Motivo: confianza baja (0.40) en Regular.                                                                  |
+
+# Errores por tipo de derivación · 81 textos (paquete y estrés)
+
+
+## Por especialidad real
+
+| especialidad      |   casos |   urgentes | Regla simple · prioridad exacta   |   Regla simple · Urgente bajada | Regla simple · especialidad   | Componente · prioridad exacta   |   Componente · a revisión |   Componente · Urgente bajada | Componente · especialidad   | Respaldo · prioridad exacta   |   Respaldo · a revisión |   Respaldo · Urgente bajada | Respaldo · especialidad   |
+|:------------------|--------:|-----------:|:----------------------------------|--------------------------------:|:------------------------------|:--------------------------------|--------------------------:|------------------------------:|:----------------------------|:------------------------------|------------------------:|----------------------------:|:--------------------------|
+| Cardiología       |      18 |          7 | 5/18                              |                               5 | 14/18                         | 17/18                           |                         1 |                             0 | 17/18                       | 3/18                          |                      13 |                           0 | 14/18                     |
+| Dermatología      |      12 |          2 | 6/12                              |                               0 | 12/12                         | 12/12                           |                         0 |                             0 | 12/12                       | 2/12                          |                       9 |                           0 | 12/12                     |
+| Gastroenterología |      15 |          6 | 4/15                              |                               6 | 14/15                         | 15/15                           |                         0 |                             0 | 15/15                       | 1/15                          |                      14 |                           0 | 14/15                     |
+| Otra              |      10 |          1 | 8/10                              |                               1 | 8/10                          | 10/10                           |                         0 |                             0 | 10/10                       | 1/10                          |                       9 |                           0 | 8/10                      |
+| Salud mental      |      11 |          3 | 4/11                              |                               3 | 8/11                          | 11/11                           |                         0 |                             0 | 11/11                       | 0/11                          |                      11 |                           0 | 8/11                      |
+| Traumatología     |      15 |          4 | 10/15                             |                               2 | 14/15                         | 15/15                           |                         0 |                             0 | 15/15                       | 4/15                          |                      11 |                           0 | 14/15                     |
+
+## Por urgencia real
+
+| urgencia   |   casos | Regla simple · prioridad exacta   |   Regla simple · Urgente bajada | Regla simple · especialidad   | Componente · prioridad exacta   |   Componente · a revisión |   Componente · Urgente bajada | Componente · especialidad   | Respaldo · prioridad exacta   |   Respaldo · a revisión |   Respaldo · Urgente bajada | Respaldo · especialidad   |
+|:-----------|--------:|:----------------------------------|--------------------------------:|:------------------------------|:--------------------------------|--------------------------:|------------------------------:|:----------------------------|:------------------------------|------------------------:|----------------------------:|:--------------------------|
+| Preferente |      24 | 5/24                              |                               0 | 19/24                         | 23/24                           |                         1 |                             0 | 24/24                       | 5/24                          |                      18 |                           0 | 19/24                     |
+| Regular    |      34 | 26/34                             |                               0 | 31/34                         | 34/34                           |                         0 |                             0 | 33/34                       | 0/34                          |                      32 |                           0 | 31/34                     |
+| Urgente    |      23 | 6/23                              |                              17 | 20/23                         | 23/23                           |                         0 |                             0 | 23/23                       | 6/23                          |                      17 |                           0 | 20/23                     |
 
 # Costo estimado y latencia del registro local
 

@@ -35,7 +35,7 @@ def test_sin_registro_informa_respaldo_y_costos_ausentes(tmp_path, monkeypatch):
     monkeypatch.setattr(llm, "REGISTRO", tmp_path / "ausente.jsonl")
     casos = pd.Series(["Control anual de acné."], index=["X"])
     gold = pd.DataFrame([dict(derivacion_id="X", urgencia="Regular", especialidad="Dermatología")])
-    informe = "\n".join(evaluar.evaluar("Ausente", casos, gold))
+    informe = "\n".join(evaluar.evaluar("Ausente", casos, gold)[0])
     assert "Comparación incompleta" in informe and evaluar.SOLO not in informe
     assert "1 respaldo" in informe and "Sin datos de uso" in str(evaluar.costo_y_latencia())
 
