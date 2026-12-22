@@ -12,6 +12,8 @@ El componente propone una especialidad, una prioridad y una explicación breve. 
 
 **Demo.** La [página de la demo](https://derivaciones-ia-demo.netlify.app) muestra las métricas, los tres errores y las 161 salidas con su cita. Además ejecuta en el navegador, con Pyodide, el mismo código de `src/` para ocultar datos, detectar alarmas, aplicar el respaldo y la capa de seguridad. No usa clave de API: las propuestas de Opus son las registradas en `resultados/`. Se regenera con `python -m demo.construir`.
 
+**Criterios adicionales.** [Errores por tipo de derivación](#errores-por-tipo-de-derivación--81-textos), [textos vacíos, sin datos y ambiguos](#textos-vacíos-sin-datos-y-ambiguos) y [funcionamiento sin servicios pagados](#funciona-sin-servicios-pagados), con un modelo local sin costo que no bajó ninguna urgencia.
+
 ## Reproducción
 
 Desde la carpeta que contiene este README, con Python 3.11 o superior y un entorno virtual activo, ejecutar los siguientes comandos.
